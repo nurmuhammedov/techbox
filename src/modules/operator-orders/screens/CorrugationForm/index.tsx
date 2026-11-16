@@ -193,8 +193,9 @@ export const CorrugationOrder: FC<ICorrugationProperties> = ({retrieve = false})
 		})
 
 
+		// Qoldig'i 0 bo'lgan (to'liq ishlatilgan) rulonlar ham yuboriladi, aks holda ombordagi og'irligi kamaymaydi
 		const leftoverPayload = data.leftover
-			.filter(item => item.weight && Number(item.weight) > 0)
+			.filter(item => item.weight !== '' && !Number.isNaN(Number(item.weight)))
 			.map(item => ({
 				id: Number(item.id),
 				weight: Number(item.weight)
