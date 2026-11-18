@@ -60,7 +60,7 @@ import {
 	TripDetail,
 	AccountingPage,
 	AccDashboard, AccAccounts, AccReceipts, AccReceiptForm, AccExpenses, AccExpenseForm, AccPayroll, AccPayrollDetail,
-	AccSalaryPay, AccDebts, AccStatement, AccSettings, AccPenalties, AccPenaltyForm, AccPenaltyDetail, AccExpeditor, AccPurchaseReport, AccSellers, AccSellerProfile,
+	AccSalaryPay, AccDebts, AccStatement, AccSettings, AccPenalties, AccPenaltyForm, AccPenaltyDetail, AccExpeditor, AccPurchaseReport, AccSellers, AccSellerProfile, AccCosts,
 	DriverTrips,
 	DriverTrip,
 	DriverStop,
@@ -558,6 +558,7 @@ const useAppRoutes = () => {
 				{path: 'settle/debts/:id', element: <AccStatement/>},
 				{path: 'settle/sellers', element: <AccSellers/>},
 				{path: 'settle/sellers/:id', element: <AccSellerProfile/>},
+				{path: 'settle/costs', element: <AccCosts/>},
 				{path: 'settings', element: <AccSettings/>}
 			]
 		},
