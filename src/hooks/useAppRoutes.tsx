@@ -59,6 +59,19 @@ import {
 	AddTrip,
 	TripDetail,
 	AccountingPage,
+	LeaderCustomers,
+	LeaderCustomerDetail,
+	RateForm,
+	FinanceOverview,
+	Incomes,
+	IncomeForm,
+	Debts,
+	DebtStatement,
+	FinanceExpenses,
+	FinanceExpenseForm,
+	FinanceExpenseTypes,
+	Salaries,
+	SalaryForm,
 	DriverTrips,
 	DriverTrip,
 	DriverStop,
@@ -527,7 +540,32 @@ const useAppRoutes = () => {
 		{
 			id: 'accounting',
 			path: 'accounting',
-			element: <AccountingPage />
+			children: [
+				{index: true, element: <FinanceOverview />},
+				{path: 'salaries', element: <Salaries />},
+				{path: 'salaries/add', element: <SalaryForm />},
+				{path: 'salaries/:id/edit', element: <SalaryForm />},
+				{path: 'expenses', element: <FinanceExpenses />},
+				{path: 'expenses/add', element: <FinanceExpenseForm />},
+				{path: 'expenses/:id/edit', element: <FinanceExpenseForm />},
+				{path: 'expense-types', element: <FinanceExpenseTypes />},
+				{path: 'incomes', element: <Incomes />},
+				{path: 'incomes/add', element: <IncomeForm />},
+				{path: 'incomes/:id/edit', element: <IncomeForm />},
+				{path: 'debts', element: <Debts />},
+				{path: 'debts/:id', element: <DebtStatement />},
+				// Mashina xarajatlari (tasdiqlash oqimi bilan) avvalgidek
+				{path: 'vehicle', element: <AccountingPage />}
+			]
+		},
+		{
+			id: 'leader',
+			path: 'leader-customers',
+			children: [
+				{index: true, element: <LeaderCustomers />},
+				{path: ':id', element: <LeaderCustomerDetail />},
+				{path: ':id/rate', element: <RateForm />}
+			]
 		},
 		{
 			id: 'communal',

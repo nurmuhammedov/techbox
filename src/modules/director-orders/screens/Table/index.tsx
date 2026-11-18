@@ -18,7 +18,7 @@ import { BUTTON_THEME, FIELD } from 'constants/fields'
 import { defectiveSchema, schema, soldDefectiveSchema, soldSchema } from 'helpers/yup'
 import { useActions, useAdd, useData, useDetail, usePaginatedData, usePagination, useSearchParams } from 'hooks'
 import { ISelectOption } from 'interfaces/form.interface'
-import { FC, useEffect, useMemo } from 'react'
+import { FC, useEffect, useMemo, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -27,6 +27,7 @@ import { IOrderDetail } from 'interfaces/orders.interface'
 import { formatDate, getDate } from 'utilities/date'
 import { decimalToInteger, decimalToPrice, getSelectValue } from 'utilities/common'
 import { activityOptions, statusOptions } from 'helpers/options'
+import { CURRENCIES } from 'modules/finance/helpers'
 
 
 interface IProperties {
@@ -193,12 +194,12 @@ const Index: FC<IProperties> = ({ leader: _leader = false }) => {
             },
             {
                 Header: t('Price'),
-                accessor: (row: IOrderDetail) => decimalToPrice(row.price || '')
+                accessor: (row: IOrderDetail) => `${decimalToPrice(row.price || '')}${(row as IOrderDetail & {currency?: string}).currency === 'usd' ? ' $' : ''}`
             },
 
             {
                 Header: t('Total paid money'),
-                accessor: (row: IOrderDetail) => decimalToPrice(row.money_paid || '')
+                accessor: (row: IOrderDetail) => `${decimalToPrice(row.money_paid || '')}${(row as IOrderDetail & {currency?: string}).currency === 'usd' ? ' $' : ''}`
             },
             {
                 Header: t('Yakunlangan sana'),
@@ -278,6 +279,9 @@ const Index: FC<IProperties> = ({ leader: _leader = false }) => {
         ],
         [page, pageSize, status]
     )
+
+    // Sotuv valyutasi: narx shu valyutada saqlanadi, qarz so'm va dollarda alohida yuritiladi
+    const [saleCurrency, setSaleCurrency] = useState<string>('uzs')
 
     const {
         handleSubmit,
@@ -436,6 +440,17 @@ const Index: FC<IProperties> = ({ leader: _leader = false }) => {
                         />
                     </div>
 
+                    <div className="span-3">
+                        <Select
+                            id="sale_currency"
+                            label="Valyuta"
+                            options={CURRENCIES}
+                            value={getSelectValue(CURRENCIES, saleCurrency)}
+                            defaultValue={getSelectValue(CURRENCIES, saleCurrency)}
+                            handleOnChange={(e) => setSaleCurrency((e as string) || 'uzs')}
+                        />
+                    </div>
+
 
                     <div className="span-12 grid gap-xl flex-0">
                         <div className="span-4">
@@ -507,10 +522,11 @@ const Index: FC<IProperties> = ({ leader: _leader = false }) => {
                                 setError('count', {message: `Omborda ${left} dona bor`})
                                 return
                             }
-                            return add({ ...data, count, order: updateId })
+                            return add({ ...data, count, order: updateId, currency: saleCurrency })
                                 .then(() => {
                                     // close at once, so a second click cannot sell the same goods again
                                     removeParams('modal', 'updateId')
+                                    setSaleCurrency('uzs')
                                     reset({
                                         customer: undefined,
                                         price: '',

@@ -187,6 +187,20 @@ export const menu: IMenuItem[] = [
 		}
 	},
 	{
+		id: 'leader_customers',
+		category: 'leader',
+		label: 'Mijozlar va foizlar',
+		href: '/leader-customers',
+		icon: Contact,
+		allowedRoles: [
+			ROLE_LIST.EMPLOYEE
+		],
+		order: {
+			[ROLE_LIST.ADMIN]: 11,
+			[ROLE_LIST.EMPLOYEE]: 11
+		}
+	},
+	{
 		id: 'operator',
 		label: 'Orders',
 		href: '/operator-orders',
@@ -446,8 +460,14 @@ export const menu: IMenuItem[] = [
 		href: '/accounting',
 		icon: Wallet,
 		items: [
-			{label: 'Xarajatlar', href: '/accounting?tab=reports'},
-			{label: 'Xarajat turlari', href: '/accounting?tab=types'}
+			{label: 'Umumiy ko‘rinish', href: '/accounting'},
+			{label: 'Maoshlar', href: '/accounting/salaries'},
+			{label: 'Xarajatlar', href: '/accounting/expenses'},
+			{label: 'Xarajat turlari', href: '/accounting/expense-types'},
+			{label: 'Tushumlar', href: '/accounting/incomes'},
+			{label: 'Mijozlar qarzdorligi', href: '/accounting/debts'},
+			{label: 'Avtopark xarajatlari', href: '/accounting/vehicle?tab=reports'},
+			{label: 'Avtopark xarajat turlari', href: '/accounting/vehicle?tab=types'}
 		],
 		allowedRoles: [
 			ROLE_LIST.EMPLOYEE

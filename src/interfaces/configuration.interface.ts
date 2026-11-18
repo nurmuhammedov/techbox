@@ -12,6 +12,8 @@ interface IMenuChild {
 
 interface IMenuItem {
 	id: string
+	// role category that opens this entry when it differs from id (two entries for one category)
+	category?: string
 	label: string
 	icon?: React.ElementType
 	href: string
