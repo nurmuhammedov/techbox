@@ -12,7 +12,7 @@ import {
 import { BUTTON_THEME, FIELD } from 'constants/fields'
 import { soldSchema } from 'helpers/yup'
 import { useAdd, useData, useDetail, usePaginatedData, usePagination, useSearchParams } from 'hooks'
-import { FC, useEffect, useMemo, useState } from 'react'
+import { FC, useEffect, useMemo } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -22,7 +22,6 @@ import { decimalToInteger, decimalToPrice, getSelectValue, translatePalletStatus
 import { IPallet } from 'interfaces/orders.interface'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { ISelectOption } from 'interfaces/form.interface'
-import { CURRENCIES } from 'modules/finance/helpers'
 
 const palletStatusTabs = [
     { value: '', label: 'Barchasi' },
@@ -48,9 +47,6 @@ const PalletLeaderTable: FC = () => {
             ...(status_ && status_ !== 'sold' ? { status_ } : {})
         }
     )
-
-    // Sotuv valyutasi: narx shu valyutada saqlanadi, qarz so'm va dollarda alohida yuritiladi
-    const [saleCurrency, setSaleCurrency] = useState<string>('uzs')
 
     const {
         handleSubmit,
@@ -156,11 +152,11 @@ const PalletLeaderTable: FC = () => {
             },
             {
                 Header: t('Price'),
-                accessor: (row: any) => `${decimalToPrice(row.price)}${row.currency === 'usd' ? ' $' : ''}`
+                accessor: (row: any) => decimalToPrice(row.price)
             },
             {
                 Header: t('Total paid money'),
-                accessor: (row: any) => `${decimalToPrice(row.money_paid)}${row.currency === 'usd' ? ' $' : ''}`
+                accessor: (row: any) => decimalToPrice(row.money_paid)
             },
             // {
             //     Header: t('Yakunlangan sana'),
@@ -211,17 +207,6 @@ const PalletLeaderTable: FC = () => {
                                     handleOnChange={(e) => onChange(e as string)}
                                 />
                             )}
-                        />
-                    </div>
-
-                    <div className="span-3">
-                        <Select
-                            id="sale_currency"
-                            label="Valyuta"
-                            options={CURRENCIES}
-                            value={getSelectValue(CURRENCIES, saleCurrency)}
-                            defaultValue={getSelectValue(CURRENCIES, saleCurrency)}
-                            handleOnChange={(e) => setSaleCurrency((e as string) || 'uzs')}
                         />
                     </div>
 
@@ -288,9 +273,8 @@ const PalletLeaderTable: FC = () => {
                     disabled={isAdding}
                     onClick={() => {
                         handleSubmit((formData) =>
-                            add({ ...formData, count: Number(formData?.count), pallet: updateId, currency: saleCurrency })
+                            add({ ...formData, count: Number(formData?.count), pallet: updateId })
                                 .then(async () => {
-                                    setSaleCurrency('uzs')
                                     reset({
                                         customer: undefined,
                                         price: '',
