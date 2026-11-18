@@ -608,8 +608,9 @@ const useAppRoutes = () => {
 
 	const filteredEmployeeRoutes = employeeRoutes.filter(route => userCategories.includes(route?.id as string))
 
+	// Start sahifa sidebar'dagi birinchi band bilan bir xil; menyusi yo'q kategoriyada birinchi ruxsat etilgan sahifa
 	let url = routeByRole(user?.role, user?.categories)
-	if (user?.role === ROLE_LIST.EMPLOYEE && filteredEmployeeRoutes?.length) {
+	if (url === '/login' && user?.role === ROLE_LIST.EMPLOYEE && filteredEmployeeRoutes?.length) {
 		url = '/' + filteredEmployeeRoutes[0].path
 	}
 

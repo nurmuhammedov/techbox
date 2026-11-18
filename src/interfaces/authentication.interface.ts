@@ -12,6 +12,7 @@ interface IRoleType {
 interface ILogin {
 	id: number
 	fullname: string
+	username?: string
 	role: IRoleType
 }
 

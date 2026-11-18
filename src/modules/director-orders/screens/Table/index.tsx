@@ -176,7 +176,7 @@ const Index: FC<IProperties> = ({ leader: _leader = false }) => {
             },
             {
                 Header: t('Order number'),
-                accessor: (row: IOrderDetail) => `#${row.order?.id}`,
+                accessor: (row: IOrderDetail) => (row.order?.id ? `#${row.order.id}` : '—'),
                 style: {
                     width: '14rem',
                     textAlign: 'start'
@@ -246,7 +246,7 @@ const Index: FC<IProperties> = ({ leader: _leader = false }) => {
             ...status == statusOptions[4].value ? [
                 {
                     Header: t('Order number'),
-                    accessor: (row: IOrderDetail) => `#${row.order?.id}`,
+                    accessor: (row: IOrderDetail) => (row.order?.id ? `#${row.order.id}` : '—'),
                     style: {
                         width: '14rem',
                         textAlign: 'start'

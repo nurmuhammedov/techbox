@@ -51,7 +51,7 @@ const Index = ({onMenu}: {onMenu: () => void}) => {
 					<div className={styles['status-wrapper']}>
 						<div className={styles.status}><Status/></div>
 						<div className={styles.userInfo}>
-							<div className={styles.name}>{user?.fullName ?? 'Admin'}</div>
+							<div className={styles.name}>{user?.fullName || user?.roleLabel || 'Admin'}</div>
 							<div className={styles.role}>{t(user?.roleLabel ?? 'Employee')}</div>
 						</div>
 					</div>

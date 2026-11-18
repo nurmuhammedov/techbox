@@ -50,7 +50,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.HEAD_DEPARTMENT]: 1,
-			[ROLE_LIST.EMPLOYEE]: 1,
+			[ROLE_LIST.EMPLOYEE]: 25,
 			[ROLE_LIST.ADMIN]: 1
 		}
 	},
@@ -65,7 +65,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 2,
-			[ROLE_LIST.EMPLOYEE]: 2
+			[ROLE_LIST.EMPLOYEE]: 26
 		}
 	},
 	{
@@ -79,7 +79,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 3,
-			[ROLE_LIST.EMPLOYEE]: 3
+			[ROLE_LIST.EMPLOYEE]: 18
 		}
 	},
 	{
@@ -93,7 +93,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 4,
-			[ROLE_LIST.EMPLOYEE]: 4
+			[ROLE_LIST.EMPLOYEE]: 19
 		}
 	},
 	{
@@ -107,7 +107,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 5,
-			[ROLE_LIST.EMPLOYEE]: 5
+			[ROLE_LIST.EMPLOYEE]: 27
 		}
 	},
 	{
@@ -121,7 +121,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 6,
-			[ROLE_LIST.EMPLOYEE]: 6
+			[ROLE_LIST.EMPLOYEE]: 17
 		}
 	},
 	{
@@ -135,7 +135,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 8,
-			[ROLE_LIST.EMPLOYEE]: 7
+			[ROLE_LIST.EMPLOYEE]: 20
 		}
 	},
 	{
@@ -149,7 +149,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 7,
-			[ROLE_LIST.EMPLOYEE]: 8
+			[ROLE_LIST.EMPLOYEE]: 13
 		}
 	},
 	{
@@ -162,7 +162,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 9,
-			[ROLE_LIST.EMPLOYEE]: 9
+			[ROLE_LIST.EMPLOYEE]: 12
 		}
 	},
 	{
@@ -175,7 +175,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 10,
-			[ROLE_LIST.EMPLOYEE]: 10
+			[ROLE_LIST.EMPLOYEE]: 16
 		}
 	},
 	{
@@ -188,7 +188,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 11,
-			[ROLE_LIST.EMPLOYEE]: 11
+			[ROLE_LIST.EMPLOYEE]: 1
 		}
 	},
 	{
@@ -201,7 +201,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 12,
-			[ROLE_LIST.EMPLOYEE]: 12
+			[ROLE_LIST.EMPLOYEE]: 2
 		}
 	},
 	{
@@ -214,7 +214,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 13,
-			[ROLE_LIST.EMPLOYEE]: 13
+			[ROLE_LIST.EMPLOYEE]: 4
 		}
 	},
 	{
@@ -227,7 +227,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 14,
-			[ROLE_LIST.EMPLOYEE]: 14
+			[ROLE_LIST.EMPLOYEE]: 5
 		}
 	},
 	{
@@ -240,7 +240,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 15,
-			[ROLE_LIST.EMPLOYEE]: 15
+			[ROLE_LIST.EMPLOYEE]: 6
 		}
 	},
 	{
@@ -253,7 +253,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 16,
-			[ROLE_LIST.EMPLOYEE]: 16
+			[ROLE_LIST.EMPLOYEE]: 7
 		}
 	},
 	{
@@ -265,7 +265,7 @@ export const menu: IMenuItem[] = [
 			ROLE_LIST.EMPLOYEE
 		],
 		order: {
-			[ROLE_LIST.EMPLOYEE]: 17
+			[ROLE_LIST.EMPLOYEE]: 3
 		}
 	},
 	{
@@ -277,7 +277,7 @@ export const menu: IMenuItem[] = [
 			ROLE_LIST.EMPLOYEE
 		],
 		order: {
-			[ROLE_LIST.EMPLOYEE]: 18
+			[ROLE_LIST.EMPLOYEE]: 21
 		}
 	},
 	{
@@ -289,7 +289,7 @@ export const menu: IMenuItem[] = [
 			ROLE_LIST.EMPLOYEE
 		],
 		order: {
-			[ROLE_LIST.EMPLOYEE]: 19
+			[ROLE_LIST.EMPLOYEE]: 22
 		}
 	},
 	{
@@ -301,7 +301,7 @@ export const menu: IMenuItem[] = [
 			ROLE_LIST.EMPLOYEE
 		],
 		order: {
-			[ROLE_LIST.EMPLOYEE]: 20
+			[ROLE_LIST.EMPLOYEE]: 23
 		}
 	},
 	{
@@ -313,7 +313,7 @@ export const menu: IMenuItem[] = [
 			ROLE_LIST.EMPLOYEE
 		],
 		order: {
-			[ROLE_LIST.EMPLOYEE]: 21
+			[ROLE_LIST.EMPLOYEE]: 8
 		}
 	},
 	{
@@ -325,7 +325,7 @@ export const menu: IMenuItem[] = [
 			ROLE_LIST.EMPLOYEE
 		],
 		order: {
-			[ROLE_LIST.EMPLOYEE]: 22
+			[ROLE_LIST.EMPLOYEE]: 9
 		}
 	},
 	{
@@ -337,7 +337,7 @@ export const menu: IMenuItem[] = [
 			ROLE_LIST.EMPLOYEE
 		],
 		order: {
-			[ROLE_LIST.EMPLOYEE]: 23
+			[ROLE_LIST.EMPLOYEE]: 10
 		}
 	},
 	{
@@ -349,7 +349,7 @@ export const menu: IMenuItem[] = [
 			ROLE_LIST.EMPLOYEE
 		],
 		order: {
-			[ROLE_LIST.EMPLOYEE]: 24
+			[ROLE_LIST.EMPLOYEE]: 11
 		}
 	},
 	{
@@ -370,7 +370,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 25,
-			[ROLE_LIST.EMPLOYEE]: 25
+			[ROLE_LIST.EMPLOYEE]: 24
 		}
 	},
 	{
@@ -395,7 +395,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 26,
-			[ROLE_LIST.EMPLOYEE]: 26
+			[ROLE_LIST.EMPLOYEE]: 14
 		}
 	},
 	{
@@ -423,7 +423,7 @@ export const menu: IMenuItem[] = [
 		],
 		order: {
 			[ROLE_LIST.ADMIN]: 27,
-			[ROLE_LIST.EMPLOYEE]: 27
+			[ROLE_LIST.EMPLOYEE]: 15
 		}
 	},
 	{
@@ -451,8 +451,8 @@ export const menu: IMenuItem[] = [
 		label: 'Umumiy ko‘rinish',
 		href: '/acc/overview',
 		icon: LayoutGrid,
-		allowedRoles: [ROLE_LIST.EMPLOYEE],
-		order: {[ROLE_LIST.EMPLOYEE]: 23}
+		allowedRoles: [ROLE_LIST.EMPLOYEE, ROLE_LIST.ADMIN],
+		order: {[ROLE_LIST.EMPLOYEE]: 28, [ROLE_LIST.ADMIN]: 28}
 	},
 	{
 		id: 'acc_money',
@@ -465,8 +465,8 @@ export const menu: IMenuItem[] = [
 			{label: 'Chiqimlar', href: '/acc/money/expenses'},
 			{label: 'Kassa va bank', href: '/acc/money/accounts'}
 		],
-		allowedRoles: [ROLE_LIST.EMPLOYEE],
-		order: {[ROLE_LIST.EMPLOYEE]: 24}
+		allowedRoles: [ROLE_LIST.EMPLOYEE, ROLE_LIST.ADMIN],
+		order: {[ROLE_LIST.EMPLOYEE]: 29, [ROLE_LIST.ADMIN]: 29}
 	},
 	{
 		id: 'acc_staff',
@@ -479,8 +479,8 @@ export const menu: IMenuItem[] = [
 			{label: 'Jarimalar', href: '/acc/staff/penalties'},
 			{label: 'Ekspeditor va bozorlik', href: '/acc/staff/expeditor'}
 		],
-		allowedRoles: [ROLE_LIST.EMPLOYEE],
-		order: {[ROLE_LIST.EMPLOYEE]: 25}
+		allowedRoles: [ROLE_LIST.EMPLOYEE, ROLE_LIST.ADMIN],
+		order: {[ROLE_LIST.EMPLOYEE]: 30, [ROLE_LIST.ADMIN]: 30}
 	},
 	{
 		id: 'acc_settle',
@@ -493,8 +493,8 @@ export const menu: IMenuItem[] = [
 			{label: 'Sotuvchilar analitikasi', href: '/acc/settle/sellers'},
 			{label: 'Mahsulot tannarxi', href: '/acc/settle/costs'}
 		],
-		allowedRoles: [ROLE_LIST.EMPLOYEE],
-		order: {[ROLE_LIST.EMPLOYEE]: 26}
+		allowedRoles: [ROLE_LIST.EMPLOYEE, ROLE_LIST.ADMIN],
+		order: {[ROLE_LIST.EMPLOYEE]: 31, [ROLE_LIST.ADMIN]: 31}
 	},
 	{
 		id: 'acc_settings',
@@ -502,8 +502,8 @@ export const menu: IMenuItem[] = [
 		label: 'Buxgalteriya sozlamalari',
 		href: '/acc/settings',
 		icon: Settings,
-		allowedRoles: [ROLE_LIST.EMPLOYEE],
-		order: {[ROLE_LIST.EMPLOYEE]: 27}
+		allowedRoles: [ROLE_LIST.EMPLOYEE, ROLE_LIST.ADMIN],
+		order: {[ROLE_LIST.EMPLOYEE]: 32, [ROLE_LIST.ADMIN]: 32}
 	},
 	{
 		id: 'accounting',
@@ -518,7 +518,7 @@ export const menu: IMenuItem[] = [
 			ROLE_LIST.EMPLOYEE
 		],
 		order: {
-			[ROLE_LIST.EMPLOYEE]: 28
+			[ROLE_LIST.EMPLOYEE]: 33
 		}
 	},
 	{
