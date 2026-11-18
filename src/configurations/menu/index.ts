@@ -475,7 +475,8 @@ export const menu: IMenuItem[] = [
 		href: '/acc/staff',
 		icon: UserCog,
 		items: [
-			{label: 'Maoshlar', href: '/acc/staff/payroll'}
+			{label: 'Maoshlar', href: '/acc/staff/payroll'},
+			{label: 'Jarimalar', href: '/acc/staff/penalties'}
 		],
 		allowedRoles: [ROLE_LIST.EMPLOYEE],
 		order: {[ROLE_LIST.EMPLOYEE]: 25}

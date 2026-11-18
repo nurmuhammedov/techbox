@@ -50,7 +50,7 @@ const PayrollDetail = () => {
 	const {data: p, refetch} = useData<Row>(`${API}/payrolls/${id}`, !!id)
 	const [f, setF] = useState<Row>({})
 	useEffect(() => {
-		if (p) setF({manual_amount: p.manual_amount, bonus: p.bonus, extra: p.extra, extra_reason: p.extra_reason, penalties: p.penalties})
+		if (p) setF({manual_amount: p.manual_amount, bonus: p.bonus, extra: p.extra, extra_reason: p.extra_reason})
 	}, [p])
 	if (!p) return null
 	const editable = p.status === 'calculated' || p.status === 'draft'
@@ -110,7 +110,11 @@ const PayrollDetail = () => {
 								<div style={{width: '14rem'}}><Input id="extra_reason" placeholder="Sabab" value={f.extra_reason ?? ''} onChange={(e) => setF({...f, extra_reason: e.target.value})}/></div>
 								{edit('extra')}</div> : <b>+ {money(p.extra)}</b>}
 						</Line>
-						<Line label="Jarimalar" hint="Tasdiqlangan jarimalar">{editable ? edit('penalties') : <b style={{color: '#b91c1c'}}>− {money(p.penalties)}</b>}</Line>
+						<Line label="Jarimalar" hint="Jarimalar bo‘limida tasdiqlangan, shu oydan ushlanadigan">
+							<span className="flex align-center" style={{gap: '.75rem'}}>
+								<a style={{cursor: 'pointer', fontSize: '.85rem'}} onClick={() => navigate(`/acc/staff/penalties?employee=${p.employee}`)}>ro‘yxat</a>
+								<b style={{color: '#b91c1c'}}>− {money(p.penalties)}</b></span>
+						</Line>
 						<Line label="Avans" hint="Shu davrda berilgan avanslar" value={p.advances} sign="−"/>
 						<Line label={`Soliq va majburiy ushlanmalar (${Number(p.tax_percent)}%)`} hint="Avtomatik · sozlamalardagi foiz" value={p.tax} sign="−"/>
 						<div className="flex justify-between align-center" style={{marginTop: '1rem', padding: '1rem 1.25rem', background: '#eff6ff', borderRadius: '.625rem'}}>

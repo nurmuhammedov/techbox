@@ -67,7 +67,11 @@ const STATUS: Record<string, [string, string]> = {
 	not_due: ['Muddati kelmagan', '#64748b'],
 	due_soon: ['Muddati yaqin', '#b45309'],
 	overdue: ['Muddati o‘tgan', '#b91c1c'],
-	partial: ['Qisman to‘langan', '#0369a1']
+	partial: ['Qisman to‘langan', '#0369a1'],
+	p_applied: ['Qo‘llangan', '#0369a1'],
+	p_partially_collected: ['Qisman undirilgan', '#0e7490'],
+	p_collected: ['Undirilgan', '#15803d'],
+	p_disputed: ['Nizoli', '#c2410c']
 }
 
 export const StatusBadge = ({status, label}: {status: string, label?: string}) => {
