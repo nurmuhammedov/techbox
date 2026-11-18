@@ -70,7 +70,7 @@ const Expeditor = () => {
 		refresh()
 	})
 
-	const requestCols = useCallback((_p: number, _s: number) => [
+	const requestCols = useCallback(() => [
 		{Header: 'So‘rov', accessor: (r: Row) => <div style={{whiteSpace: 'nowrap'}}><div>{r.number}</div><div style={{color: '#64748b', fontSize: '.8rem'}}>{date(r.date)}</div></div>},
 		{Header: 'Ekspeditor', accessor: (r: Row) => r.expeditor_name},
 		{Header: 'Maqsad', accessor: (r: Row) => r.purpose},
@@ -79,7 +79,6 @@ const Expeditor = () => {
 		{Header: 'Qoldiq', accessor: (r: Row) => r.left === null ? '—' : money(r.left)},
 		{Header: 'Status', accessor: (r: Row) => <FrBadge s={r.status}/>}
 	], [])
-	void Money
 
 	const itemCols = useMemo<Column<Row>[]>(() => [
 		{Header: 'Hisobot', accessor: (r: Row) => <a style={{cursor: 'pointer'}} onClick={() => navigate(`${r.request_id}/report`)}>{r.request}</a>},
