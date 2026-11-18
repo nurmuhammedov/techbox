@@ -27,7 +27,12 @@ import {
     Clock,
     Truck,
     PackageCheck,
-    Wallet
+    Wallet,
+    LayoutGrid,
+    ArrowLeftRight,
+    UserCog,
+    Calculator,
+    Settings
 } from 'lucide-react'
 import { ROLE_LIST } from 'constants/roles'
 import { IMenuItem } from 'interfaces/configuration.interface'
@@ -441,8 +446,64 @@ export const menu: IMenuItem[] = [
 		}
 	},
 	{
+		id: 'acc_overview',
+		category: 'accounting',
+		label: 'Umumiy ko‘rinish',
+		href: '/acc/overview',
+		icon: LayoutGrid,
+		allowedRoles: [ROLE_LIST.EMPLOYEE],
+		order: {[ROLE_LIST.EMPLOYEE]: 23}
+	},
+	{
+		id: 'acc_money',
+		category: 'accounting',
+		label: 'Pul harakati',
+		href: '/acc/money',
+		icon: ArrowLeftRight,
+		items: [
+			{label: 'Kirimlar', href: '/acc/money/receipts'},
+			{label: 'Chiqimlar', href: '/acc/money/expenses'},
+			{label: 'Kassa va bank', href: '/acc/money/accounts'}
+		],
+		allowedRoles: [ROLE_LIST.EMPLOYEE],
+		order: {[ROLE_LIST.EMPLOYEE]: 24}
+	},
+	{
+		id: 'acc_staff',
+		category: 'accounting',
+		label: 'Xodimlar',
+		href: '/acc/staff',
+		icon: UserCog,
+		items: [
+			{label: 'Maoshlar', href: '/acc/staff/payroll'}
+		],
+		allowedRoles: [ROLE_LIST.EMPLOYEE],
+		order: {[ROLE_LIST.EMPLOYEE]: 25}
+	},
+	{
+		id: 'acc_settle',
+		category: 'accounting',
+		label: 'Hisob-kitoblar',
+		href: '/acc/settle',
+		icon: Calculator,
+		items: [
+			{label: 'Qarzdorliklar', href: '/acc/settle/debts'}
+		],
+		allowedRoles: [ROLE_LIST.EMPLOYEE],
+		order: {[ROLE_LIST.EMPLOYEE]: 26}
+	},
+	{
+		id: 'acc_settings',
+		category: 'accounting',
+		label: 'Buxgalteriya sozlamalari',
+		href: '/acc/settings',
+		icon: Settings,
+		allowedRoles: [ROLE_LIST.EMPLOYEE],
+		order: {[ROLE_LIST.EMPLOYEE]: 27}
+	},
+	{
 		id: 'accounting',
-		label: 'Buxgalteriya',
+		label: 'Avtopark xarajatlari',
 		href: '/accounting',
 		icon: Wallet,
 		items: [

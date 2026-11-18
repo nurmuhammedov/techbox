@@ -21,3 +21,4 @@ export { default as EventsTable } from './events'
 export { default as AccidentsTable } from './accidents'
 export { default as ParticipationTable } from './participation'
 
+export * from './acc'

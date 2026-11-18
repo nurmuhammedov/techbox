@@ -59,6 +59,8 @@ import {
 	AddTrip,
 	TripDetail,
 	AccountingPage,
+	AccDashboard, AccAccounts, AccReceipts, AccReceiptForm, AccExpenses, AccExpenseForm, AccPayroll, AccPayrollDetail,
+	AccSalaryPay, AccDebts, AccStatement, AccSettings,
 	DriverTrips,
 	DriverTrip,
 	DriverStop,
@@ -528,6 +530,28 @@ const useAppRoutes = () => {
 			id: 'accounting',
 			path: 'accounting',
 			element: <AccountingPage />
+		},
+		{
+			// Buxgalteriya (ACC) — Figma version-2
+			id: 'accounting',
+			path: 'acc',
+			children: [
+				{index: true, element: <Navigate to="overview" replace/>},
+				{path: 'overview', element: <AccDashboard/>},
+				{path: 'money/receipts', element: <AccReceipts/>},
+				{path: 'money/receipts/add', element: <AccReceiptForm/>},
+				{path: 'money/receipts/:id/edit', element: <AccReceiptForm/>},
+				{path: 'money/expenses', element: <AccExpenses/>},
+				{path: 'money/expenses/add', element: <AccExpenseForm/>},
+				{path: 'money/expenses/:id/edit', element: <AccExpenseForm/>},
+				{path: 'money/accounts', element: <AccAccounts/>},
+				{path: 'staff/payroll', element: <AccPayroll/>},
+				{path: 'staff/payroll/pay', element: <AccSalaryPay/>},
+				{path: 'staff/payroll/:id', element: <AccPayrollDetail/>},
+				{path: 'settle/debts', element: <AccDebts/>},
+				{path: 'settle/debts/:id', element: <AccStatement/>},
+				{path: 'settings', element: <AccSettings/>}
+			]
 		},
 		{
 			id: 'communal',
