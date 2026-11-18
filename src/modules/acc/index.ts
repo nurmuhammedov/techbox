@@ -15,8 +15,10 @@ import AccPenaltyForm from './screens/PenaltyForm'
 import AccPenaltyDetail from './screens/PenaltyDetail'
 import AccExpeditor from './screens/Expeditor'
 import AccPurchaseReport from './screens/PurchaseReport'
+import AccSellers from './screens/Sellers'
+import AccSellerProfile from './screens/SellerProfile'
 
 export {
 	AccDashboard, AccAccounts, AccReceipts, AccReceiptForm, AccExpenses, AccExpenseForm, AccPayroll, AccPayrollDetail,
-	AccSalaryPay, AccDebts, AccStatement, AccSettings, AccPenalties, AccPenaltyForm, AccPenaltyDetail, AccExpeditor, AccPurchaseReport
+	AccSalaryPay, AccDebts, AccStatement, AccSettings, AccPenalties, AccPenaltyForm, AccPenaltyDetail, AccExpeditor, AccPurchaseReport, AccSellers, AccSellerProfile
 }

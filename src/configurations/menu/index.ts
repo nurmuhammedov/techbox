@@ -489,7 +489,8 @@ export const menu: IMenuItem[] = [
 		href: '/acc/settle',
 		icon: Calculator,
 		items: [
-			{label: 'Qarzdorliklar', href: '/acc/settle/debts'}
+			{label: 'Qarzdorliklar', href: '/acc/settle/debts'},
+			{label: 'Sotuvchilar analitikasi', href: '/acc/settle/sellers'}
 		],
 		allowedRoles: [ROLE_LIST.EMPLOYEE],
 		order: {[ROLE_LIST.EMPLOYEE]: 26}

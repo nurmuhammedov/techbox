@@ -100,7 +100,7 @@ const Payroll = () => {
 		{Header: 'Lavozim', accessor: (r: Row) => r.position_name || '-'},
 		{Header: 'Maosh turi', accessor: (r: Row) => r.salary_type_display},
 		{Header: 'Asosiy', accessor: (r: Row) => Number(r.base_amount) ? money(r.base_amount) : '—'},
-		{Header: 'Bonus', accessor: (r: Row) => money(Number(r.bonus) + Number(r.trip_bonus) + Number(r.extra) + Number(r.manual_amount))},
+		{Header: 'Bonus', accessor: (r: Row) => money(Number(r.bonus) + Number(r.kpi_bonus) + Number(r.trip_bonus) + Number(r.extra) + Number(r.manual_amount))},
 		{Header: 'Jarima', accessor: (r: Row) => money(r.penalties)},
 		{Header: 'Avans', accessor: (r: Row) => money(r.advances)},
 		{Header: 'Yakuniy', accessor: (r: Row) => <b><Money v={r.total}/></b>},

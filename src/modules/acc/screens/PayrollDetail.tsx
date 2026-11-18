@@ -102,7 +102,8 @@ const PayrollDetail = () => {
 						<Line label="Asosiy maosh" value={p.base_amount} sign="+"
 						      hint={p.salary_type === 'daily' ? `${p.worked_days} kun × ${money(p.daily_rate)}` : `Stavka: ${money(p.base_salary)} · xodim kartasi`}/>
 						<Line label="Ishbay / foiz (qo‘lda)" hint="Buxgalter kiritadi">{editable ? edit('manual_amount') : <b>+ {money(p.manual_amount)}</b>}</Line>
-						<Line label="Bonus" hint="KPI yoki rahbar qarori">{editable ? edit('bonus') : <b>+ {money(p.bonus)}</b>}</Line>
+						{Number(p.kpi_bonus) > 0 && <Line label="Bonus (KPI natijasi)" hint="Sotuvchilar analitikasi · rahbar belgilagan" value={p.kpi_bonus} sign="+"/>}
+						<Line label="Bonus" hint="Rahbar qarori (qo‘lda)">{editable ? edit('bonus') : <b>+ {money(p.bonus)}</b>}</Line>
 						{(p.salary_type === 'monthly_trips' || Number(p.trip_bonus) > 0) &&
 							<Line label={`Qatnov bonusi (${p.trips_count} qatnov × ${money(p.trip_rate)})`} hint="Manba: logistika · yakunlangan reyslar" value={p.trip_bonus} sign="+"/>}
 						<Line label="Ustama" hint={editable ? undefined : p.extra_reason}>
@@ -120,7 +121,7 @@ const PayrollDetail = () => {
 						<div className="flex justify-between align-center" style={{marginTop: '1rem', padding: '1rem 1.25rem', background: '#eff6ff', borderRadius: '.625rem'}}>
 							<b>Yakuniy maosh</b><b style={{fontSize: '1.5rem', color: '#1d4ed8'}}>{cur(p.total)}</b>
 						</div>
-						<Note style={{marginTop: '1rem'}}>Yakuniy maosh = Asosiy + Ishbay/foiz + Bonus + Qatnov + Ustama − Jarimalar − Avans − Soliq.
+						<Note style={{marginTop: '1rem'}}>Yakuniy maosh = Asosiy + Ishbay/foiz + Bonus + KPI bonus + Qatnov + Ustama − Jarimalar − Avans − Soliq.
 							Tasdiqlangandan keyin stavka o‘zgarsa ham bu hisob o‘zgarmaydi.</Note>
 					</Card>
 					<div className="flex flex-col" style={{gap: '1rem'}}>
