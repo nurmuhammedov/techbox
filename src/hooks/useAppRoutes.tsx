@@ -60,7 +60,7 @@ import {
 	TripDetail,
 	AccountingPage,
 	AccDashboard, AccAccounts, AccReceipts, AccReceiptForm, AccExpenses, AccExpenseForm, AccPayroll, AccPayrollDetail,
-	AccSalaryPay, AccDebts, AccStatement, AccSettings, AccPenalties, AccPenaltyForm, AccPenaltyDetail,
+	AccSalaryPay, AccDebts, AccStatement, AccSettings, AccPenalties, AccPenaltyForm, AccPenaltyDetail, AccExpeditor, AccPurchaseReport,
 	DriverTrips,
 	DriverTrip,
 	DriverStop,
@@ -552,6 +552,8 @@ const useAppRoutes = () => {
 				{path: 'staff/penalties/add', element: <AccPenaltyForm/>},
 				{path: 'staff/penalties/:id', element: <AccPenaltyDetail/>},
 				{path: 'staff/penalties/:id/edit', element: <AccPenaltyForm/>},
+				{path: 'staff/expeditor', element: <AccExpeditor/>},
+				{path: 'staff/expeditor/:id/report', element: <AccPurchaseReport/>},
 				{path: 'settle/debts', element: <AccDebts/>},
 				{path: 'settle/debts/:id', element: <AccStatement/>},
 				{path: 'settings', element: <AccSettings/>}
