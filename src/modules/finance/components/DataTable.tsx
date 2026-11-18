@@ -6,13 +6,12 @@ import {index} from '../helpers'
 
 type Row = Record<string, any>
 
-// A paginated list with a card title and a footnote, as in the design
-const DataTable = ({endpoint, params, columns, title, footer, numbered = false}: {
+// The Clients page layout: filters in the card, the table under them, pagination below the card
+const DataTable = ({endpoint, params, columns, filters, numbered = true}: {
 	endpoint: string,
 	params?: Record<string, unknown>,
 	columns: Column<Row>[],
-	title?: ReactNode,
-	footer?: ReactNode,
+	filters?: ReactNode,
 	numbered?: boolean
 }) => {
 	const {page, pageSize} = usePagination()
@@ -21,9 +20,8 @@ const DataTable = ({endpoint, params, columns, title, footer, numbered = false}:
 	return (
 		<>
 			<Card>
-				{title && <div style={{padding: '1rem 1.25rem 0', fontWeight: 600, color: '#1e293b'}}>{title}</div>}
+				{filters}
 				<ReactTable columns={cols} data={data} isLoading={isPending}/>
-				{footer && <div style={{padding: '.6rem 1.25rem', color: '#94a3b8', fontSize: '.8125rem'}}>{footer}</div>}
 			</Card>
 			<Pagination totalPages={totalPages}/>
 		</>

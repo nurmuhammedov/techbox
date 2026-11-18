@@ -1,4 +1,4 @@
-import {Button, DatePicker, FileUpLoader, Form, Input, NumberFormattedInput, PageTitle, Select} from 'components'
+import {Button, Card, DatePicker, FileUpLoader, Form, Input, NumberFormattedInput, PageTitle, Select} from 'components'
 import {BUTTON_THEME, FIELD} from 'constants/fields'
 import {useAdd, useData, useDetail, useUpdate} from 'hooks'
 import {ISelectOption} from 'interfaces/form.interface'
@@ -6,14 +6,14 @@ import {ReactNode, useEffect, useMemo} from 'react'
 import {Controller, useForm, useWatch} from 'react-hook-form'
 import {useNavigate} from 'react-router-dom'
 import {getSelectValue} from 'utilities/common'
-import {CARD, isoDate, PAGE_BODY, PageHead} from '../helpers'
+import {isoDate, Page} from '../helpers'
 
 type Row = Record<string, any>
 
 export interface IFormField {
 	name: string
 	label: string
-	type?: 'text' | 'number' | 'date' | 'select' | 'file' | 'textarea'
+	type?: 'text' | 'number' | 'date' | 'select' | 'file'
 	required?: boolean
 	options?: ISelectOption[]
 	source?: {endpoint: string, label: (row: Row) => string}
@@ -24,7 +24,6 @@ export interface IFormField {
 
 interface IProperties {
 	title: string
-	subtitle?: string
 	endpoint: string
 	id?: string | number
 	fields: IFormField[] | ((values: Row) => IFormField[])
@@ -32,11 +31,8 @@ interface IProperties {
 	toForm?: (detail: Row) => Row
 	toPayload?: (values: Row) => Row
 	aside?: (values: Row) => ReactNode
-	submitLabel: string
 	back: string
 }
-
-const GRID = {display: 'grid', gap: '1rem 1.25rem', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', alignContent: 'start'}
 
 const SourceSelect = ({field, value, onChange, error}: {field: IFormField, value: unknown, onChange: (v: unknown) => void, error?: string}) => {
 	const {data = []} = useData<Row[]>(field.source?.endpoint ?? '', !!field.source)
@@ -58,7 +54,8 @@ const SourceSelect = ({field, value, onChange, error}: {field: IFormField, value
 	)
 }
 
-const FormPage = ({title, subtitle, endpoint, id, fields, defaults, toForm, toPayload, aside, submitLabel, back}: IProperties) => {
+// The Add client page layout: back and save in the top bar, the fields in one card, 3 per row
+const FormPage = ({title, endpoint, id, fields, defaults, toForm, toPayload, aside, back}: IProperties) => {
 	const navigate = useNavigate()
 	const {mutateAsync: add, isPending: isAdding} = useAdd(endpoint)
 	const {mutateAsync: update, isPending: isUpdating} = useUpdate(`${endpoint}/`, id, 'patch')
@@ -69,7 +66,7 @@ const FormPage = ({title, subtitle, endpoint, id, fields, defaults, toForm, toPa
 
 	useEffect(() => {
 		if (id && detail) reset({...defaults, ...(toForm ? toForm(detail) : detail)})
-	}, [id, detail])
+	}, [id, detail]) // eslint-disable-line
 
 	const onSubmit = (raw: Row) => {
 		let missing = false
@@ -88,7 +85,7 @@ const FormPage = ({title, subtitle, endpoint, id, fields, defaults, toForm, toPa
 			if (f.type === 'date') v = isoDate(v)
 			if (f.type === 'file') v = v && typeof v === 'object' ? v.id : v ?? null
 			if (v === undefined) return
-			if (v === '' && f.type !== 'text' && f.type !== 'textarea') v = null
+			if (v === '' && f.type !== 'text' && f.type !== undefined) v = null
 			cleaned[f.name] = v
 		})
 		const payload = toPayload ? toPayload(cleaned) : cleaned
@@ -99,7 +96,7 @@ const FormPage = ({title, subtitle, endpoint, id, fields, defaults, toForm, toPa
 	const render = (f: IFormField) => {
 		const label = f.required ? `${f.label} *` : f.label
 		return (
-			<div key={f.name} style={{gridColumn: `span ${f.span ?? 6}`}}>
+			<div key={f.name} className={`span-${f.span ?? 4}`}>
 				<Controller
 					name={f.name}
 					control={control}
@@ -113,15 +110,14 @@ const FormPage = ({title, subtitle, endpoint, id, fields, defaults, toForm, toPa
 						if (f.type === 'number') {
 							return <NumberFormattedInput id={f.name} label={label} value={value ?? ''} onBlur={onBlur}
 							                             onChange={onChange} error={error} allowDecimals={true} disabled={f.disabled}
-							                             placeholder={f.placeholder}/>
+							                             disableGroupSeparators={false} placeholder={f.placeholder}/>
 						}
 						if (f.type === 'file') {
 							return <FileUpLoader id={f.name} ref={ref} url="attachments/create" type="image" label={label}
 							                     value={value ?? null} onBlur={onBlur} onChange={onChange} error={error}/>
 						}
-						return <Input id={f.name} label={label} value={value ?? ''} onBlur={onBlur} onChange={onChange}
-						              error={error} disabled={f.disabled} placeholder={f.placeholder}
-						              textarea={f.type === 'textarea'}/>
+						return <Input id={f.name} type={FIELD.TEXT} label={label} value={value ?? ''} onBlur={onBlur}
+						              onChange={onChange} error={error} disabled={f.disabled} placeholder={f.placeholder}/>
 					}}
 				/>
 			</div>
@@ -130,22 +126,22 @@ const FormPage = ({title, subtitle, endpoint, id, fields, defaults, toForm, toPa
 
 	const saving = id ? isUpdating : isAdding
 	return (
-		<div className="flex flex-col flex-1" style={{...PAGE_BODY, overflowY: 'auto'}}>
-			<PageTitle title={title}/>
-			<PageHead title={title} subtitle={subtitle}/>
-			<Form onSubmit={handleSubmit(onSubmit)}>
-				<div style={{display: 'grid', gap: '1.25rem', gridTemplateColumns: aside ? 'minmax(0, 2.2fr) minmax(16rem, 1fr)' : '1fr'}}>
-					<div style={{...CARD, padding: '1.5rem'}}>
-						<div style={GRID}>{list.map(render)}</div>
-					</div>
-					{aside && <div className="flex flex-col" style={{gap: '1rem'}}>{aside(values)}</div>}
+		<Page>
+			<PageTitle title={title}>
+				<div className="flex justify-center gap-lg align-center">
+					<Button onClick={() => navigate(back)} theme={BUTTON_THEME.OUTLINE}>Back</Button>
+					<Button type={FIELD.BUTTON} theme={BUTTON_THEME.PRIMARY} disabled={saving} onClick={handleSubmit(onSubmit)}>Save</Button>
 				</div>
-				<div className="flex justify-end gap-lg" style={{marginTop: '1.25rem'}}>
-					<Button type={FIELD.BUTTON} theme={BUTTON_THEME.OUTLINE} onClick={() => navigate(back)}>Bekor qilish</Button>
-					<Button type={FIELD.SUBMIT} disabled={saving}>{submitLabel}</Button>
-				</div>
-			</Form>
-		</div>
+			</PageTitle>
+			<div className="flex gap-lg flex-1" style={{minHeight: 0}}>
+				<Card style={{padding: '1.5rem', flex: 1}}>
+					<Form style={{flex: 0}} className="grid gap-xl" onSubmit={e => e.preventDefault()}>
+						{list.map(render)}
+					</Form>
+				</Card>
+				{aside && <Card screen={false} style={{padding: '1.5rem', width: '26rem', flexShrink: 0, alignSelf: 'flex-start'}}>{aside(values)}</Card>}
+			</div>
+		</Page>
 	)
 }
 

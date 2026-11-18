@@ -1,27 +1,28 @@
-import {FilterInput, Select} from 'components'
+import {DatePicker, FilterInput, Select} from 'components'
 import {useSearchParams} from 'hooks'
 import {ISelectOption} from 'interfaces/form.interface'
-import {CSSProperties, ReactNode} from 'react'
+import {Calendar, ChevronLeft, ChevronRight} from 'lucide-react'
+import {ReactNode, useEffect, useRef, useState} from 'react'
 import {getSelectValue} from 'utilities/common'
+import classes from 'modules/communals/screens/Table/Dashboard.module.scss'
+import {thisMonth} from '../helpers'
 
-const BAR: CSSProperties = {
-	display: 'flex', flexWrap: 'wrap', gap: '.75rem', alignItems: 'flex-end',
-	background: '#fff', border: '1px solid var(--gray-pale)', borderRadius: '1rem', padding: '.9rem 1rem',
-	marginBottom: '1rem'
-}
-const NATIVE: CSSProperties = {
-	height: '4rem', border: '1px solid var(--gray-pale, #e2e8f0)', borderRadius: '.6rem', padding: '0 1rem',
-	font: 'inherit', fontSize: '.9375rem', color: '#1e293b', background: '#f8fafc'
-}
+const MONTHS = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr']
+const MONTHS_SHORT = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyu', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek']
 
-export const FilterBar = ({children}: {children: ReactNode}) => <div style={BAR}>{children}</div>
+// Filters sit inside the table card, as on the Clients page
+export const FilterRow = ({children}: {children: ReactNode}) => (
+	<div className="flex gap-lg align-center" style={{padding: '.8rem .8rem .3rem .8rem', flexWrap: 'wrap'}}>
+		{children}
+	</div>
+)
 
 export const SearchFilter = ({placeholder}: {placeholder: string}) => (
-	<div style={{minWidth: '18rem', flex: '1 1 18rem'}}><FilterInput id="search" query="search" placeholder={placeholder}/></div>
+	<FilterInput id="search" query="search" placeholder={placeholder}/>
 )
 
 // A select bound to one URL query parameter; an empty value removes it
-export const QuerySelect = ({query, options, width = '16rem'}: {query: string, options: ISelectOption[], width?: string}) => {
+export const QuerySelect = ({query, options, width = '18rem'}: {query: string, options: ISelectOption[], width?: string}) => {
 	const {paramsObject, addParams, removeParams} = useSearchParams()
 	const value = (paramsObject[query] as string) ?? ''
 	return (
@@ -37,55 +38,74 @@ export const QuerySelect = ({query, options, width = '16rem'}: {query: string, o
 	)
 }
 
-// Native month / date inputs: small, keyboard friendly, no extra dependencies
-export const QueryInput = ({query, type, title}: {query: string, type: 'month' | 'date', title: string}) => {
-	const {paramsObject, addParams, removeParams} = useSearchParams()
+// The month button and dropdown of the Communal statistics page, bound to ?month=YYYY-MM
+export const MonthFilter = () => {
+	const {paramsObject, addParams} = useSearchParams()
+	const month = (paramsObject.month as string) || thisMonth()
+	const [y, m] = month.split('-').map(Number)
+	const [open, setOpen] = useState(false)
+	const [year, setYear] = useState(y)
+	const ref = useRef<HTMLDivElement>(null)
+
+	useEffect(() => {
+		const close = (e: MouseEvent) => {
+			if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
+		}
+		document.addEventListener('mousedown', close)
+		return () => document.removeEventListener('mousedown', close)
+	}, [])
+
 	return (
-		<label style={{display: 'flex', flexDirection: 'column', gap: '.25rem', fontSize: '.8125rem', color: '#64748b'}}>
-			{title}
-			<input
-				type={type}
-				style={NATIVE}
-				value={(paramsObject[query] as string) ?? ''}
-				onChange={(e) => e.target.value ? addParams({[query]: e.target.value}, 'page') : removeParams(query)}
-			/>
-		</label>
+		<div style={{position: 'relative'}} ref={ref}>
+			<button type="button" className={classes.monthYearTrigger} onClick={() => {
+				setYear(y)
+				setOpen(!open)
+			}}>
+				<Calendar size={18}/>
+				<span>{MONTHS[m - 1]} {y}</span>
+			</button>
+			{open && (
+				<div className={classes.monthDropdown} style={{right: 0}}>
+					<div className={classes.dropdownHeader}>
+						<button type="button" className={classes.yearButton} onClick={() => setYear(year - 1)}><ChevronLeft size={16}/></button>
+						<span className={classes.yearLabel}>{year}</span>
+						<button type="button" className={classes.yearButton} onClick={() => setYear(year + 1)}><ChevronRight size={16}/></button>
+					</div>
+					<div className={classes.monthsGrid}>
+						{MONTHS_SHORT.map((name, i) => (
+							<button key={name} type="button"
+							        className={`${classes.monthButton} ${year === y && i === m - 1 ? classes.active : ''}`}
+							        onClick={() => {
+								        addParams({month: `${year}-${String(i + 1).padStart(2, '0')}`}, 'page')
+								        setOpen(false)
+							        }}>
+								{name}
+							</button>
+						))}
+					</div>
+				</div>
+			)}
+		</div>
 	)
 }
 
-// Month, or a free date range: picking one clears the other
-export const PeriodFilter = ({defaultMonth}: {defaultMonth?: string}) => {
+// Free date range for the statement, with the app's date picker
+export const DateRange = () => {
 	const {paramsObject, addParams, removeParams} = useSearchParams()
-	const month = (paramsObject.month as string) ?? (paramsObject.start_date || paramsObject.end_date ? '' : defaultMonth ?? '')
+	const set = (key: string) => (v: string | null) => v ? addParams({[key]: v}, 'page') : removeParams(key)
 	return (
 		<>
-			<label style={{display: 'flex', flexDirection: 'column', gap: '.25rem', fontSize: '.8125rem', color: '#64748b'}}>
-				Davr (oy)
-				<input type="month" style={NATIVE} value={month}
-				       onChange={(e) => {
-					       if (e.target.value) addParams({month: e.target.value}, 'start_date', 'end_date', 'page')
-					       else removeParams('month')
-				       }}/>
-			</label>
-			<label style={{display: 'flex', flexDirection: 'column', gap: '.25rem', fontSize: '.8125rem', color: '#64748b'}}>
-				Dan
-				<input type="date" style={NATIVE} value={(paramsObject.start_date as string) ?? ''}
-				       onChange={(e) => e.target.value ? addParams({start_date: e.target.value}, 'month', 'page') : removeParams('start_date')}/>
-			</label>
-			<label style={{display: 'flex', flexDirection: 'column', gap: '.25rem', fontSize: '.8125rem', color: '#64748b'}}>
-				Gacha
-				<input type="date" style={NATIVE} value={(paramsObject.end_date as string) ?? ''}
-				       onChange={(e) => e.target.value ? addParams({end_date: e.target.value}, 'month', 'page') : removeParams('end_date')}/>
-			</label>
+			<div style={{width: '16rem'}}>
+				<DatePicker id="start_date" placeholder="Dan" value={(paramsObject.start_date as string) ?? null} onChange={set('start_date')}/>
+			</div>
+			<div style={{width: '16rem'}}>
+				<DatePicker id="end_date" placeholder="Gacha" value={(paramsObject.end_date as string) ?? null} onChange={set('end_date')}/>
+			</div>
 		</>
 	)
 }
 
-// The period params to send: month, else start/end, else the default month
-export const usePeriod = (defaultMonth?: string) => {
+export const useMonth = () => {
 	const {paramsObject} = useSearchParams()
-	const {month, start_date, end_date} = paramsObject as Record<string, string | undefined>
-	if (month) return {month}
-	if (start_date || end_date) return {start_date, end_date}
-	return defaultMonth ? {month: defaultMonth} : {}
+	return {month: (paramsObject.month as string) || thisMonth()}
 }

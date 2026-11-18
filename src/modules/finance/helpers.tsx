@@ -1,7 +1,7 @@
 import {CSSProperties, ReactNode} from 'react'
 import {ISelectOption} from 'interfaces/form.interface'
 import {ROLE_LIST} from 'constants/roles'
-import {money} from 'modules/logistics/helpers'
+import {money, PAGE_BODY as PAGE_BODY_STYLE, STAT_GRID as STAT_GRID_STYLE} from 'modules/logistics/helpers'
 
 export {Badge, date, index, money, PAGE_BODY, PAGE_FONT, STAT_GRID, StatCard} from 'modules/logistics/helpers'
 
@@ -75,34 +75,27 @@ export const isoDate = (v: unknown): string | undefined => {
 	return undefined
 }
 
-export const CARD: CSSProperties = {background: '#fff', borderRadius: '1rem', border: '1px solid var(--gray-pale)'}
-
-export const Panel = ({title, children, style}: {title?: ReactNode, children: ReactNode, style?: CSSProperties}) => (
-	<div style={{...CARD, padding: '1.25rem 1.5rem', ...style}}>
-		{title && <div style={{fontWeight: 600, fontSize: '1.0625rem', color: '#1e293b', marginBottom: '1rem'}}>{title}</div>}
-		{children}
-	</div>
+// Right-hand summary of a form: a small heading, then label above value
+export const AsideTitle = ({children}: {children: ReactNode}) => (
+	<div style={{fontWeight: 600, fontSize: '1rem', color: 'var(--navy-dark, #1e293b)', marginBottom: '1rem'}}>{children}</div>
 )
 
-export const Note = ({children}: {children: ReactNode}) => (
-	<div style={{background: '#eff6ff', color: '#475569', borderRadius: '.75rem', padding: '1rem 1.25rem', fontSize: '.875rem'}}>
-		{children}
-	</div>
-)
-
-// Label above, value below: the right-hand summary panels of the forms
 export const Fact = ({label, value}: {label: string, value: ReactNode}) => (
 	<div style={{marginBottom: '.9rem'}}>
-		<div style={{color: '#64748b', fontSize: '.8125rem'}}>{label}</div>
-		<div style={{color: '#1e293b', fontWeight: 600, fontSize: '1rem'}}>{value}</div>
+		<div style={{color: '#64748b', fontSize: '.875rem'}}>{label}</div>
+		<div style={{color: 'var(--navy-dark, #1e293b)', fontWeight: 600, fontSize: '1rem'}}>{value}</div>
 	</div>
 )
 
-export const PageHead = ({title, subtitle}: {title: string, subtitle?: string}) => (
-	<div style={{marginBottom: '1rem'}}>
-		<div style={{fontSize: '1.625rem', fontWeight: 700, color: '#1e293b'}}>{title}</div>
-		{subtitle && <div style={{color: '#64748b', fontSize: '.875rem'}}>{subtitle}</div>}
+export const Note = ({children, style}: {children: ReactNode, style?: CSSProperties}) => (
+	<div style={{background: '#eff6ff', color: '#475569', borderRadius: '.625rem', padding: '.8rem 1rem', fontSize: '.875rem', ...style}}>
+		{children}
 	</div>
+)
+
+// Stat cards row as on the Logistika and Jo‘natmalar pages
+export const Stats = ({children}: {children: ReactNode}) => (
+	<div style={{...STAT_GRID_STYLE, marginBottom: '1rem'}}>{children}</div>
 )
 
 // After a change, refresh every list and summary whose endpoint starts with one of these
@@ -110,3 +103,14 @@ export const refreshKeys = (queryClient: {invalidateQueries: (f: {predicate: (q:
 	queryClient.invalidateQueries({
 		predicate: (q) => typeof q.queryKey[0] === 'string' && prefixes.some(p => (q.queryKey[0] as string).startsWith(p))
 	})
+
+// Page body as on the Logistika pages: the app font (set per component, not on body) and a table that fills the height
+export const Page = ({children}: {children: ReactNode}) => (
+	<div className="flex flex-col flex-1" style={PAGE_BODY_STYLE}>{children}</div>
+)
+
+// Amount in one currency that does not wrap inside a table cell
+export const Money = ({v, c = 'uzs'}: {v: unknown, c?: string}) => <span style={{whiteSpace: 'nowrap'}}>{cur(v, c)}</span>
+
+// A sum in a stat card: a notch smaller than a count, so long amounts fit five cards in a row
+export const StatAmount = ({v}: {v?: Amounts | null}) => <span style={{fontSize: '1.375rem'}}>{amounts(v)}</span>

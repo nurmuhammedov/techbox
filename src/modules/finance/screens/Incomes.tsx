@@ -1,78 +1,75 @@
-import {Button, DeleteButton, DeleteModal, PageTitle} from 'components'
+import {Button, DeleteButton, DeleteModal, DetailButton, EditButton, PageTitle} from 'components'
 import {Plus} from 'assets/icons'
 import {useAppContext, useData, useSearchParams} from 'hooks'
 import {useQueryClient} from '@tanstack/react-query'
 import {useMemo} from 'react'
-import {Link} from 'react-router-dom'
+import {useNavigate} from 'react-router-dom'
 import {Column} from 'react-table'
 import DataTable from '../components/DataTable'
-import {FilterBar, PeriodFilter, QuerySelect, SearchFilter, usePeriod} from '../components/Filters'
-import {
-	amounts, CURRENCIES, cur, date, isLeader, labelOf, Note, PAGE_BODY, PageHead, PAYMENT_METHODS, STAT_GRID, StatCard,
-	refreshKeys, thisMonth
-} from '../helpers'
+import {FilterRow, MonthFilter, QuerySelect, SearchFilter, useMonth} from '../components/Filters'
+import {CURRENCIES, date, isLeader, labelOf, PAYMENT_METHODS, refreshKeys, Stats, StatCard, Money, Page, StatAmount} from '../helpers'
 
 type Row = Record<string, any>
 
 const Incomes = () => {
+	const navigate = useNavigate()
 	const {user} = useAppContext()
 	const leader = isLeader(user)
 	const {paramsObject: {search, payment_method, currency}} = useSearchParams()
-	const period = usePeriod(thisMonth())
-	const params = {search, payment_method, currency, ...period}
+	const params = {search, payment_method, currency, ...useMonth()}
 	const {data: summary} = useData<Row>('accounting/incomes/summary', true, params)
 	const queryClient = useQueryClient()
 
 	const columns = useMemo<Column<Row>[]>(() => [
-		{Header: 'Sana', accessor: (r: Row) => <b>{date(r.date)}</b>},
+		{Header: 'Sana', accessor: (r: Row) => <span style={{whiteSpace: 'nowrap'}}>{date(r.date)}</span>},
 		{Header: 'Mijoz', accessor: (r: Row) => r.customer_name},
-		{Header: 'Tushum', accessor: (r: Row) => <span style={{whiteSpace: 'nowrap'}}>{cur(r.amount, r.currency)}</span>},
+		{Header: 'Tushum', accessor: (r: Row) => <Money v={r.amount} c={r.currency}/>},
 		{Header: 'To‘lov turi', accessor: (r: Row) => labelOf(PAYMENT_METHODS, r.payment_method)},
 		...(leader ? [
 			{Header: 'Foiz', accessor: (r: Row) => `${Number(r.rate)}%`},
-			{Header: 'Ulush', accessor: (r: Row) => cur(r.fee_amount, r.currency)}
+			{Header: 'Ulush', accessor: (r: Row) => <Money v={r.fee_amount} c={r.currency}/>}
 		] : []),
-		{Header: 'Qarzdan yopildi', accessor: (r: Row) => <span style={{whiteSpace: 'nowrap'}}>{cur(r.effective_amount, r.currency)}</span>},
+		{Header: 'Qarzdan yopildi', accessor: (r: Row) => <Money v={r.effective_amount} c={r.currency}/>},
 		{Header: 'Hujjat', accessor: (r: Row) => r.document_number || '-'},
 		{
-			Header: 'Amal', accessor: (r: Row) => (
-				<div className="flex gap-lg align-center" style={{whiteSpace: 'nowrap'}}>
-					<Link to={`/accounting/debts/${r.customer}`}>Batafsil</Link>
-					<Link to={`/accounting/incomes/${r.id}/edit`}>Tahrirlash</Link>
+			Header: 'Amallar', accessor: (r: Row) => (
+				<div className="flex items-start gap-lg">
+					<DetailButton onClick={() => navigate(`/accounting/debts/${r.customer}`)}/>
+					<EditButton onClick={() => navigate(`${r.id}/edit`)}/>
 					<DeleteButton id={r.id}/>
 				</div>
 			)
 		}
-	], [leader])
+	], [leader, navigate])
 
 	const by = summary?.by_payment_method ?? {}
 	return (
-		<div className="flex flex-col flex-1" style={{...PAGE_BODY, overflowY: 'auto'}}>
-			<PageTitle title="Tushumlar">
-				<Button icon={<Plus/>} navigate="/accounting/incomes/add">Tushum qo‘shish</Button>
+		<Page>
+			<PageTitle>
+				<div className="flex gap-lg align-center">
+					<MonthFilter/>
+					<Button icon={<Plus/>} onClick={() => navigate('add')}>Tushum qo‘shish</Button>
+				</div>
 			</PageTitle>
-			<PageHead title="Tushumlar" subtitle={leader ? 'Mijozlardan kelgan pul va kelishilgan foiz bo‘yicha ulushlar.' : 'Mijozlardan kelgan pul.'}/>
-			<FilterBar>
-				<SearchFilter placeholder="Mijoz bo‘yicha qidirish"/>
-				<PeriodFilter defaultMonth={thisMonth()}/>
-				<QuerySelect query="payment_method" options={[{value: '', label: 'To‘lov turi: Barchasi'}, ...PAYMENT_METHODS]}/>
-				<QuerySelect query="currency" width="12rem" options={[{value: '', label: 'Valyuta: Barchasi'}, ...CURRENCIES]}/>
-			</FilterBar>
-			<div style={{...STAT_GRID, marginBottom: '1rem'}}>
-				<StatCard label="Jami tushum" value={amounts(summary?.total)}/>
-				<StatCard label="Naqd" value={amounts(by.cash)}/>
-				<StatCard label="Pul o‘tkazish" value={amounts(by.bank_transfer)}/>
-				<StatCard label="Karta" value={amounts(by.card)}/>
-				{leader && <StatCard label="Hisoblangan ulush" value={amounts(summary?.fee_total)}/>}
-			</div>
-			<DataTable endpoint="accounting/incomes" params={params} columns={columns} title="Mijozlardan tushgan pullar"/>
-			<div style={{marginTop: '1rem'}}>
-				<Note>{leader
-					? 'Naqd tushumda kelishilgan foiz chegiriladi: ulush = tushum × foiz, qarzdan tushum − ulush yopiladi. Pul o‘tkazishda foiz chegirilmaydi.'
-					: 'Mijoz qarzi “Qarzdan yopildi” ustunidagi summaga kamayadi.'}</Note>
-			</div>
+			<Stats>
+				<StatCard label="Jami tushum" value={<StatAmount v={summary?.total}/>}/>
+				<StatCard label="Naqd" value={<StatAmount v={by.cash}/>}/>
+				<StatCard label="Pul o‘tkazish" value={<StatAmount v={by.bank_transfer}/>}/>
+				<StatCard label="Karta" value={<StatAmount v={by.card}/>}/>
+				{leader && <StatCard label="Hisoblangan ulush" value={<StatAmount v={summary?.fee_total}/>}/>}
+			</Stats>
+			<DataTable
+				endpoint="accounting/incomes"
+				params={params}
+				columns={columns}
+				filters={<FilterRow>
+					<SearchFilter placeholder="Mijoz"/>
+					<QuerySelect query="payment_method" options={[{value: '', label: 'To‘lov turi: barchasi'}, ...PAYMENT_METHODS]}/>
+					<QuerySelect query="currency" width="14rem" options={[{value: '', label: 'Valyuta: barchasi'}, ...CURRENCIES]}/>
+				</FilterRow>}
+			/>
 			<DeleteModal endpoint="accounting/incomes/" onDelete={() => refreshKeys(queryClient, 'accounting/')}/>
-		</div>
+		</Page>
 	)
 }
 

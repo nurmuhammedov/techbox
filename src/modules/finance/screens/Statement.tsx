@@ -1,61 +1,62 @@
 import {Button, Card, PageTitle, ReactTable, Tab} from 'components'
 import {Plus} from 'assets/icons'
+import {BUTTON_THEME} from 'constants/fields'
 import {useAppContext, useData, useSearchParams} from 'hooks'
 import {useMemo} from 'react'
-import {useParams} from 'react-router-dom'
+import {useNavigate, useParams} from 'react-router-dom'
 import {Column} from 'react-table'
-import {FilterBar, QueryInput} from '../components/Filters'
-import {amounts, cur, date, isLeader, money, Note, PAGE_BODY, PageHead, STAT_GRID, StatCard} from '../helpers'
+import {DateRange, FilterRow} from '../components/Filters'
+import {cur, date, isLeader, money, Stats, StatCard, Page, StatAmount} from '../helpers'
 
 type Row = Record<string, any> & {id: string | number}
 
 const Statement = () => {
 	const {id} = useParams()
+	const navigate = useNavigate()
 	const {user} = useAppContext()
 	const leader = isLeader(user)
 	const {paramsObject: {currency = 'uzs', start_date, end_date}} = useSearchParams()
-	const {data} = useData<Row>(`accounting/debts/${id}/statement`, !!id, {currency, start_date, end_date})
+	const {data, isPending} = useData<Row>(`accounting/debts/${id}/statement`, !!id, {currency, start_date, end_date})
 	const c = currency as string
 	const columns = useMemo<Column<Row>[]>(() => [
-		{Header: 'Sana', accessor: (r: Row) => <b>{date(r.date)}</b>},
-		{Header: 'Hujjat / operatsiya', accessor: (r: Row) => `${r.document} · ${r.description}`},
-		{Header: 'Sotuv (debet)', accessor: (r: Row) => Number(r.debit) ? money(r.debit) : '—'},
-		{Header: 'Tushum (kredit)', accessor: (r: Row) => Number(r.credit) ? money(r.credit) : '—'},
+		{Header: 'Sana', accessor: (r: Row) => <span style={{whiteSpace: 'nowrap'}}>{date(r.date)}</span>},
+		{Header: 'Hujjat / operatsiya', accessor: (r: Row) => [r.document, r.description].filter(Boolean).join(' · ')},
+		{Header: 'Sotuv', accessor: (r: Row) => Number(r.debit) ? money(r.debit) : '—'},
+		{Header: 'Tushum', accessor: (r: Row) => Number(r.credit) ? money(r.credit) : '—'},
 		...(leader ? [{Header: 'Ulush', accessor: (r: Row) => r.fee_amount && Number(r.fee_amount) ? `${money(r.fee_amount)} (${Number(r.rate)}%)` : '—'}] : []),
-		{Header: 'Qarz qoldig‘i', accessor: (r: Row) => <b>{money(r.balance)}</b>}
+		{Header: 'Qarz qoldig‘i', accessor: (r: Row) => money(r.balance)}
 	], [leader])
-	if (!data) return null
-	const name = data.customer.company_name
-	const rows = start_date ? [{id: 'opening', date: start_date, document: 'Boshlang‘ich qoldiq', description: '', debit: 0, credit: 0, balance: data.opening_balance}, ...data.rows] : data.rows
+	const rows = useMemo(() => {
+		if (!data) return []
+		const list = data.rows as Row[]
+		return start_date ? [{id: 'opening', date: start_date, document: 'Boshlang‘ich qoldiq', debit: 0, credit: 0, balance: data.opening_balance}, ...list] : list
+	}, [data, start_date])
 	return (
-		<div className="flex flex-col flex-1" style={{...PAGE_BODY, overflowY: 'auto'}}>
-			<PageTitle title={`${name} — hisob-kitob`}>
-				<div className="flex gap-lg">
-					<Button navigate={`/accounting/incomes/add?customer=${id}`} icon={<Plus/>}>Tushum qo‘shish</Button>
-					<Button onClick={() => window.print()}>Chop etish</Button>
+		<Page>
+			<PageTitle title={data?.customer?.company_name ?? ''}>
+				<div className="flex gap-lg align-center">
+					<Button theme={BUTTON_THEME.OUTLINE} onClick={() => navigate('/accounting/debts')}>Back</Button>
+					<Button theme={BUTTON_THEME.OUTLINE} onClick={() => window.print()}>Chop etish</Button>
+					<Button icon={<Plus/>} onClick={() => navigate(`/accounting/incomes/add?customer=${id}`)}>Tushum qo‘shish</Button>
 				</div>
 			</PageTitle>
-			<PageHead title={`${name} — hisob-kitob`} subtitle="Sotilgan tovarlar, tushumlar va qarzning o‘zgarish tarixi (akt-sverka)."/>
-			<div style={{...STAT_GRID, marginBottom: '1rem'}}>
-				<StatCard label="Sotuv" value={amounts(data.totals.sales)}/>
-				<StatCard label="To‘langan" value={amounts(data.totals.paid)}/>
-				<StatCard label="Qarzdorlik" value={amounts(data.totals.debt)}/>
-				{leader && <StatCard label="Kelishilgan foiz" value={data.rate === null || data.rate === undefined ? '—' : `${Number(data.rate)}%`}/>}
-			</div>
-			<FilterBar>
-				<Tab query="currency" fallbackValue="uzs" tabs={[{value: 'uzs', label: 'So‘m'}, {value: 'usd', label: 'Dollar'}]}/>
-				<QueryInput query="start_date" type="date" title="Dan"/>
-				<QueryInput query="end_date" type="date" title="Gacha"/>
-			</FilterBar>
+			<Stats>
+				<StatCard label="Sotuv" value={<StatAmount v={data?.totals?.sales}/>}/>
+				<StatCard label="To‘langan" value={<StatAmount v={data?.totals?.paid}/>}/>
+				<StatCard label="Qarzdorlik" value={<StatAmount v={data?.totals?.debt}/>}/>
+				{leader && <StatCard label="Kelishilgan foiz" value={data?.rate === null || data?.rate === undefined ? '-' : `${Number(data.rate)}%`}/>}
+			</Stats>
 			<Card>
-				<div style={{padding: '1rem 1.25rem 0', fontWeight: 600}}>Hisob-kitob tarixi</div>
-				<ReactTable columns={columns} data={rows as Row[]}/>
-				<div style={{padding: '.6rem 1.25rem', color: '#475569', fontSize: '.875rem'}}>
-					Davr bo‘yicha: sotuv {cur(data.total_debit, c)}, tushum {cur(data.total_credit, c)}, yakuniy qoldiq <b>{cur(data.closing_balance, c)}</b>
-				</div>
+				<FilterRow>
+					<Tab query="currency" fallbackValue="uzs" tabs={[{value: 'uzs', label: 'So‘m'}, {value: 'usd', label: 'Dollar'}]}/>
+					<div className="flex gap-lg" style={{marginLeft: 'auto'}}><DateRange/></div>
+				</FilterRow>
+				<ReactTable columns={columns} data={rows} isLoading={isPending}/>
+				{data && <div style={{padding: '.8rem 1rem', borderTop: '1px solid var(--gray-pale)', fontSize: '.9375rem'}}>
+					Sotuv: <b>{cur(data.total_debit, c)}</b> · Tushum: <b>{cur(data.total_credit, c)}</b> · Yakuniy qoldiq: <b>{cur(data.closing_balance, c)}</b>
+				</div>}
 			</Card>
-			{leader && data.totals.fee && <div style={{marginTop: '1rem'}}><Note>{name} tushumlaridan hisoblangan jami ulush: {amounts(data.totals.fee)}.</Note></div>}
-		</div>
+		</Page>
 	)
 }
 
