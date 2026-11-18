@@ -92,7 +92,7 @@ const ReceiptForm = () => {
 			id={id}
 			back="/acc/money/receipts"
 			draft
-			submitLabel="Saqlash va provodka"
+			submitLabel="Saqlash"
 			defaults={{source: 'customer_payment', customer: customer ? Number(customer) : undefined, amount: '', date: today(),
 				payment_method: undefined, account: undefined, document_number: '', currency: 'uzs', comment: '', receipt_file: null}}
 			toForm={(d) => ({...d, receipt_file: d.receipt_file ? {id: d.receipt_file} : null})}

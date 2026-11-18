@@ -1,3 +1,4 @@
+import {Plus} from 'assets/icons'
 import {Button, DetailButton, EditButton, Form, Modal, NumberFormattedInput, PageTitle, Select, Tab} from 'components'
 import {BUTTON_THEME, FIELD} from 'constants/fields'
 import {useAppContext, useData, useSearchParams} from 'hooks'
@@ -150,8 +151,7 @@ const Payroll = () => {
 			<PageTitle>
 				<div className="flex gap-lg align-center">
 					<MonthFilter/>
-					<Button theme={BUTTON_THEME.OUTLINE} onClick={calculate}>Maoshni hisoblash</Button>
-					<Button onClick={() => navigate(`pay?month=${month.month}`)}>+ Maosh to‘lash</Button>
+					<Button icon={<Plus/>} onClick={() => navigate(`pay?month=${month.month}`)}>Maosh to‘lash</Button>
 				</div>
 			</PageTitle>
 			<Stats>
@@ -170,7 +170,10 @@ const Payroll = () => {
 					           <QuerySelect query="salary_type" width="12rem" options={[{value: '', label: 'Maosh turi: barchasi'}, ...SALARY_TYPES]}/>
 					           <QuerySelect query="department" width="12rem" options={[{value: '', label: 'Bo‘lim: barchasi'}, ...DEPARTMENTS]}/>
 					           <QuerySelect query="status" width="13rem" options={statusOptions(['calculated', 'pending', 'approved', 'partially_paid', 'paid'])}/>
-					           <div style={{marginLeft: 'auto'}}><Button theme={BUTTON_THEME.OUTLINE} onClick={submitAll}>Tasdiqlashga yuborish</Button></div>
+					           <div className="flex gap-lg" style={{marginLeft: 'auto'}}>
+						           <Button theme={BUTTON_THEME.OUTLINE} onClick={calculate}>Maoshni hisoblash</Button>
+						           <Button theme={BUTTON_THEME.OUTLINE} onClick={submitAll}>Tasdiqlashga yuborish</Button>
+					           </div>
 				           </FilterRow>}/>
 			)}
 			{tab === 'profiles' && (

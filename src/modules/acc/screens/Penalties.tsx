@@ -7,7 +7,7 @@ import {useNavigate} from 'react-router-dom'
 import {Column} from 'react-table'
 import DataTable from '../components/DataTable'
 import {FilterRow, MonthFilter, QuerySelect, SearchFilter, useMonth} from '../components/Filters'
-import {API, cur, date, DEPARTMENTS, labelOf, Money, Note, Page, refreshKeys, StatCard, Stats, StatusBadge} from '../helpers'
+import {API, cur, date, DEPARTMENTS, labelOf, Money, Page, refreshKeys, StatCard, Stats, StatusBadge} from '../helpers'
 
 type Row = Record<string, any>
 const TAB_LABELS: Record<string, string> = {customer: 'Mijozlar', worker: 'Ishchilar', seller: 'Sotuvchilar', logistics: 'Logistika', supplier: 'Ta’minotchilar'}
@@ -49,18 +49,10 @@ const TABS: Record<string, {title: string, hint: string, cards: (s: Row) => [str
 		['Nizoli', `${s.disputed_count ?? 0} ta`], ['Kreditorlikdan ushlangan', cur(s.approved_total ?? 0)]]}
 }
 
-const Chip = ({active, label, n, onClick}: {active: boolean, label: string, n?: number, onClick: () => void}) => (
-	<button type="button" onClick={onClick} style={{
-		padding: '.35rem .9rem', borderRadius: '1rem', font: 'inherit', fontSize: '.85rem', cursor: 'pointer', whiteSpace: 'nowrap',
-		border: `1px solid ${active ? 'var(--primary-blue, #2563eb)' : 'var(--gray-pale, #e2e8f0)'}`,
-		background: active ? 'var(--primary-blue, #2563eb)' : '#fff', color: active ? '#fff' : '#1e293b'
-	}}>{label}{n !== undefined && <span style={{opacity: .7, marginLeft: '.4rem', fontSize: '.75rem'}}>{n}</span>}</button>
-)
-
 const Penalties = () => {
 	const navigate = useNavigate()
 	const queryClient = useQueryClient()
-	const {paramsObject: {subject = '', reason, status, method, search, department}, addParams, removeParams} = useSearchParams()
+	const {paramsObject: {subject = '', reason, status, method, search, department}} = useSearchParams()
 	const params = {subject, reason, status, method, search, department, ...useMonth()}
 	const {data: s = {}} = useData<Row>(`${API}/penalties/summary`, true, params)
 	const {data: meta} = useData<Row>(`${API}/penalties/meta`)
@@ -114,23 +106,17 @@ const Penalties = () => {
 			<Tab query="subject" fallbackValue="" tabs={[{value: '', label: `Barchasi · ${Object.values(counts).reduce((a: number, b) => a + Number(b), 0)}`},
 				...Object.entries(TAB_LABELS).map(([k, l]) => ({value: k, label: `${l} · ${counts[k] ?? 0}`}))]}/>
 			<Stats>{tab.cards(s).map(([l, v, h]) => <StatCard key={l} label={l} value={big(v)} hint={h} hintColor="#64748b"/>)}</Stats>
-			{subject && reasons.length > 0 && (
-				<div className="flex align-center" style={{gap: '.5rem', flexWrap: 'wrap', marginBottom: '1rem'}}>
-					<span style={{color: '#64748b', fontSize: '.875rem'}}>Sabab:</span>
-					<Chip active={!reason} label="Barchasi" n={reasonsSummary.count} onClick={() => removeParams('reason')}/>
-					{reasons.map(r => <Chip key={r.value} active={reason === r.value} label={r.label} n={reasonsSummary.by_reason?.[r.value]?.count ?? 0}
-					                        onClick={() => addParams({reason: r.value}, 'page')}/>)}
-				</div>
-			)}
 			<DataTable endpoint={`${API}/penalties`} params={params} columns={columns} numbered={false}
 			           filters={<FilterRow>
 				           <SearchFilter placeholder="ID yoki subyekt bo‘yicha qidirish"/>
+				           {subject && reasons.length > 0 &&
+					           <QuerySelect query="reason" width="17rem" options={[{value: '', label: `Sabab: barchasi · ${reasonsSummary.count ?? 0}`},
+						           ...reasons.map(r => ({value: r.value, label: `${r.label} · ${reasonsSummary.by_reason?.[r.value]?.count ?? 0}`}))]}/>}
 				           {!subject && <QuerySelect query="subject" width="15rem" options={[{value: '', label: 'Subyekt turi: barchasi'}, ...(meta?.subjects ?? [])]}/>}
 				           {subject === 'worker' && <QuerySelect query="department" width="15rem" options={[{value: '', label: 'Bo‘lim: barchasi'}, ...DEPARTMENTS]}/>}
 				           <QuerySelect query="status" width="16rem" options={[{value: '', label: 'Status: barchasi'}, ...PENALTY_STATUSES.map(k => ({value: k, label: PENALTY_STATUS[k][0]}))]}/>
 				           <QuerySelect query="method" width="16rem" options={[{value: '', label: 'Hisoblash usuli: barchasi'}, ...(meta?.methods ?? [])]}/>
 			           </FilterRow>}/>
-			<Note style={{marginTop: '1rem'}}>{tab.hint}</Note>
 			<DeleteModal endpoint={`${API}/penalties/`} onDelete={() => refreshKeys(queryClient, API)}/>
 		</Page>
 	)

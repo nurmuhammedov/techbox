@@ -138,7 +138,7 @@ const FormPage = ({title, endpoint, id, fields, defaults, toForm, toPayload, asi
 				<div className="flex justify-center gap-lg align-center">
 					<Button onClick={() => navigate(back)} theme={BUTTON_THEME.OUTLINE}>Back</Button>
 					{draft && <Button type={FIELD.BUTTON} theme={BUTTON_THEME.OUTLINE} disabled={saving}
-					                  onClick={handleSubmit((v) => onSubmit(v, true))}>Qoralama sifatida saqlash</Button>}
+					                  onClick={handleSubmit((v) => onSubmit(v, true))}>Qoralama</Button>}
 					<Button type={FIELD.BUTTON} theme={BUTTON_THEME.PRIMARY} disabled={saving} onClick={handleSubmit((v) => onSubmit(v))}>{submitLabel}</Button>
 				</div>
 			</PageTitle>

@@ -1,4 +1,5 @@
-import {Card} from 'components'
+import {Button, Card, Tab} from 'components'
+import {BUTTON_THEME} from 'constants/fields'
 import {useData, useSearchParams} from 'hooks'
 import {ReactNode, useMemo} from 'react'
 import {useNavigate} from 'react-router-dom'
@@ -40,14 +41,6 @@ const COLORS = ['#2563eb', '#16a34a', '#f59e0b', '#0ea5e9', '#64748b', '#a855f7'
 const MONTHS = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun', 'Iyul', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek']
 const mln = (v: number) => Math.round(v / 100000) / 10
 
-const Chip = ({active, children, onClick}: {active: boolean, children: ReactNode, onClick: () => void}) => (
-	<button type="button" onClick={onClick} style={{
-		padding: '.45rem 1rem', borderRadius: '.5rem', font: 'inherit', fontSize: '.875rem', cursor: 'pointer',
-		border: `1px solid ${active ? 'var(--primary-blue, #2563eb)' : 'var(--gray-pale, #e2e8f0)'}`,
-		background: active ? 'var(--primary-blue, #2563eb)' : '#fff', color: active ? '#fff' : '#1e293b'
-	}}>{children}</button>
-)
-
 const Box = ({title, children, height = '16rem', right}: {title: string, children: ReactNode, height?: string, right?: ReactNode}) => (
 	<Card screen={false} style={{padding: '1rem 1.25rem'}}>
 		<div className="flex justify-between align-center" style={{marginBottom: '.75rem'}}>
@@ -76,7 +69,7 @@ const Bars = ({rows, color}: {rows: {name: string, value: number}[], color: stri
 
 const Dashboard = () => {
 	const navigate = useNavigate()
-	const {paramsObject: {range = 'month'}, addParams} = useSearchParams()
+	const {paramsObject: {range = 'month'}} = useSearchParams()
 	const [start, end] = (RANGES.find(r => r.key === range) ?? RANGES[3]).range()
 	const {data} = useData<Row>(`${API}/dashboard`, true, {start_date: iso(start), end_date: iso(end)})
 	const d = data ?? {}
@@ -96,9 +89,7 @@ const Dashboard = () => {
 	return (
 		<Page>
 			<div style={{overflowY: 'auto', flex: 1, minHeight: 0}}>
-				<div className="flex gap-sm" style={{flexWrap: 'wrap', marginBottom: '1rem', gap: '.5rem'}}>
-					{RANGES.map(r => <Chip key={r.key} active={range === r.key} onClick={() => addParams({range: r.key})}>{r.label}</Chip>)}
-				</div>
+				<Tab query="range" fallbackValue="month" tabs={RANGES.map(r => ({value: r.key, label: r.label}))}/>
 				<div style={grid}>
 					{card('Jami kirim', d.income, '/acc/money/receipts')}
 					{card('Jami chiqim', d.expense, '/acc/money/expenses')}
@@ -129,12 +120,9 @@ const Dashboard = () => {
 					<Card screen={false} style={{padding: '1rem 1.25rem'}}>
 						<b style={{color: '#1e293b'}}>Tezkor amallar</b>
 						<div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '.75rem', marginTop: '.75rem'}}>
-							{[['+ Kirim qo‘shish', '/acc/money/receipts/add'], ['+ Chiqim qo‘shish', '/acc/money/expenses/add'],
+							{[['Kirim qo‘shish', '/acc/money/receipts/add'], ['Chiqim qo‘shish', '/acc/money/expenses/add'],
 								['Maoshni hisoblash', '/acc/staff/payroll'], ['Pul o‘tkazmasi', '/acc/money/accounts?tab=transfers']].map(([l, h]) => (
-								<button key={h} type="button" onClick={() => navigate(h)} style={{
-									padding: '1.1rem .8rem', borderRadius: '.625rem', border: '1px solid var(--gray-pale, #e2e8f0)',
-									background: '#f8fafc', cursor: 'pointer', font: 'inherit', fontSize: '.9rem', color: '#1e293b'
-								}}>{l}</button>
+								<Button key={h} theme={BUTTON_THEME.OUTLINE} onClick={() => navigate(h)}>{l}</Button>
 							))}
 						</div>
 					</Card>

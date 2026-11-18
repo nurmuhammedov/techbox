@@ -1,3 +1,4 @@
+import {Tab} from 'components'
 import {useSearchParams} from 'hooks'
 
 const iso = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
@@ -30,20 +31,9 @@ export const useRange = (fallback = 'month') => {
 	return {start_date: iso(s), end_date: iso(e), range: range as string}
 }
 
-const RangeChips = ({fallback = 'month'}: {fallback?: string}) => {
-	const {paramsObject: {range = fallback}, addParams} = useSearchParams()
-	return (
-		<div className="flex" style={{gap: '.5rem', flexWrap: 'wrap', marginBottom: '1rem'}}>
-			{RANGES.map(r => {
-				const on = range === r.key
-				return <button key={r.key} type="button" onClick={() => addParams({range: r.key}, 'page')} style={{
-					padding: '.45rem 1rem', borderRadius: '.5rem', font: 'inherit', fontSize: '.875rem', cursor: 'pointer',
-					border: `1px solid ${on ? 'var(--primary-blue, #2563eb)' : 'var(--gray-pale, #e2e8f0)'}`,
-					background: on ? 'var(--primary-blue, #2563eb)' : '#fff', color: on ? '#fff' : '#1e293b'
-				}}>{r.label}</button>
-			})}
-		</div>
-	)
-}
+// The app's tab row (as on Logistika / Jo'natmalar), bound to ?range=
+const RangeChips = ({fallback = 'month'}: {fallback?: string}) => (
+	<Tab query="range" fallbackValue={fallback} tabs={RANGES.map(r => ({value: r.key, label: r.label}))}/>
+)
 
 export default RangeChips

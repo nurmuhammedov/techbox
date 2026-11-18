@@ -5,7 +5,7 @@ import {useNavigate} from 'react-router-dom'
 import {Column} from 'react-table'
 import {FilterRow, SearchFilter} from '../components/Filters'
 import RangeChips, {useRange} from '../components/RangeChips'
-import {API, Badge, cur, money, Money, Note, Page, StatCard, Stats} from '../helpers'
+import {API, Badge, cur, money, Money, Page, StatCard, Stats} from '../helpers'
 
 type Row = Record<string, any> & {id: string | number}
 const big = (v: unknown) => <span style={{fontSize: '1.375rem'}}>{v as string}</span>
@@ -42,7 +42,6 @@ const Sellers = () => {
 				<FilterRow><SearchFilter placeholder="Sotuvchi"/></FilterRow>
 				<ReactTable columns={columns} data={(data?.results ?? []) as Row[]} isLoading={isPending}/>
 			</Card>
-			<Note style={{marginTop: '1rem'}}>Sotuv summasi — rasmiylashtirilgan sotuv hujjatlari. Real tushum — mijozlardan haqiqatda kelib tushgan pul. Ikkalasi bir xil ko‘rsatkich sifatida ishlatilmaydi.</Note>
 		</Page>
 	)
 }

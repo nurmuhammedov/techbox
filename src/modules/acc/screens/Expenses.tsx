@@ -18,17 +18,8 @@ import {
 } from '../helpers'
 
 type Row = Record<string, any>
+const mln = (v: unknown) => `${(Number(v ?? 0) / 1e6).toFixed(1)} mln`
 const big = (v: unknown) => <span style={{fontSize: '1.375rem'}}>{cur(v ?? 0)}</span>
-
-const Chip = ({active, label, total, onClick}: {active: boolean, label: string, total?: unknown, onClick: () => void}) => (
-	<button type="button" onClick={onClick} style={{
-		padding: '.35rem .9rem', borderRadius: '1rem', font: 'inherit', fontSize: '.85rem', cursor: 'pointer',
-		border: `1px solid ${active ? 'var(--primary-blue, #2563eb)' : 'var(--gray-pale, #e2e8f0)'}`,
-		background: active ? 'var(--primary-blue, #2563eb)' : '#fff', color: active ? '#fff' : '#1e293b', whiteSpace: 'nowrap'
-	}}>
-		{label}{total !== undefined && <span style={{opacity: .7, marginLeft: '.4rem', fontSize: '.75rem'}}>{(Number(total) / 1e6).toFixed(1)} mln</span>}
-	</button>
-)
 
 const Expenses = () => {
 	const navigate = useNavigate()
@@ -36,7 +27,7 @@ const Expenses = () => {
 	const leader = isLeader(user)
 	const queryClient = useQueryClient()
 	const refresh = () => refreshKeys(queryClient, API)
-	const {paramsObject: {category = '', subcategory, search, status, payment_method, department}, addParams, removeParams} = useSearchParams()
+	const {paramsObject: {category = '', subcategory, search, status, payment_method, department}, addParams} = useSearchParams()
 	const month = useMonth()
 	const params = {category, subcategory, search, status, payment_method, department, ...month}
 	const {data: s} = useData<Row>(`${API}/expenses/summary`, true, params)
@@ -99,16 +90,6 @@ const Expenses = () => {
 					? <StatCard label="Budjet limiti" value={`${s.budget.used_percent}%`} hint={`limit: ${money(s.budget.limit)}`} hintColor="#64748b"/>
 					: <StatCard label="Takroriy shubhali" value={`${s?.duplicates ?? 0} ta`} hint="tekshirish kerak" hintColor="#64748b"/>}
 			</Stats>
-			{current && current.subcategories?.length > 0 && (
-				<div className="flex align-center" style={{gap: '.5rem', flexWrap: 'wrap', marginBottom: '1rem'}}>
-					<span style={{color: '#64748b', fontSize: '.875rem'}}>Sub-kategoriya:</span>
-					<Chip active={!subcategory} label="Barchasi" total={current.total} onClick={() => removeParams('subcategory')}/>
-					{current.subcategories.filter((x: Row) => x.is_active).map((x: Row) => (
-						<Chip key={x.id} active={String(subcategory) === String(x.id)} label={x.name} total={x.total}
-						      onClick={() => addParams({subcategory: x.id}, 'page')}/>
-					))}
-				</div>
-			)}
 			<DataTable
 				endpoint={`${API}/expenses`}
 				params={params}
@@ -116,6 +97,9 @@ const Expenses = () => {
 				numbered={false}
 				filters={<FilterRow>
 					<SearchFilter placeholder="Tavsif, kontragent yoki ID"/>
+					{current && current.subcategories?.length > 0 &&
+						<QuerySelect query="subcategory" width="17rem" options={[{value: '', label: `Sub-kategoriya: barchasi · ${mln(current.total)}`},
+							...current.subcategories.filter((x: Row) => x.is_active).map((x: Row) => ({value: String(x.id), label: `${x.name} · ${mln(x.total)}`}))]}/>}
 					<QuerySelect query="department" width="15rem" options={[{value: '', label: 'Bo‘lim: barchasi'}, ...DEPARTMENTS]}/>
 					<QuerySelect query="payment_method" width="15rem" options={[{value: '', label: 'To‘lov: barchasi'}, ...PAYMENT_METHODS]}/>
 					<QuerySelect query="status" width="17rem" options={statusOptions(['pending', 'approved', 'partially_paid', 'paid', 'unpaid', 'rejected', 'draft'])
