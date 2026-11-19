@@ -22,7 +22,9 @@ const Settings = () => {
 	useEffect(() => {
 		setBudget(Object.fromEntries((cats as Row[]).map(c => [c.id, c.budget_limit ? String(Number(c.budget_limit)) : ''])))
 	}, [cats])
-	const save = () => interceptor.patch(`${API}/settings`, Object.fromEntries(Object.entries(f).map(([k, v]) => [k, num(v)])))
+	// bo'sh qarz limiti — cheklov yo'q (null)
+	const save = () => interceptor.patch(`${API}/settings`, Object.fromEntries(Object.entries(f).map(([k, v]) =>
+		[k, k === 'default_credit_limit' && num(v) === '' ? null : num(v)])))
 		.then(() => {
 			showMessage('Saqlandi', 'success')
 			refetch()
@@ -78,6 +80,7 @@ const Settings = () => {
 					{field('default_payment_term_days', 'Mijoz to‘lov muddati (kun)')}
 					{field('work_days_norm', 'Oydagi ish kunlari')}
 					{field('due_soon_days', '«Muddati yaqin» chegarasi (kun)')}
+					{field('default_credit_limit', 'Mijoz qarz limiti, so‘m (bo‘sh — cheklovsiz)')}
 				</Form>
 			</Card>
 			<Card>

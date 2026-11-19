@@ -6,7 +6,7 @@ import {useQueryClient} from '@tanstack/react-query'
 import {useEffect, useState} from 'react'
 import {useNavigate, useParams} from 'react-router-dom'
 import {showMessage} from 'utilities/alert'
-import {API, AsideTitle, cur, Fact, money, Note, num, Page, refreshKeys, today} from '../helpers'
+import {API, AsideTitle, Authority, cur, Fact, Leader, money, Note, num, Page, refreshKeys, today} from '../helpers'
 import {FrBadge} from './Expeditor'
 
 type Row = Record<string, any>
@@ -145,7 +145,9 @@ const PurchaseReport = () => {
 						<Fact label="Cheklar soni" value={<span style={{color: withReceipt === items.length ? '#15803d' : '#b45309'}}>{withReceipt} / {items.length}</span>}/>
 						<Fact label="Hisobot holati" value={<FrBadge s={r.status}/>}/>
 					</Card>
-					<Note>Hisobot tekshirilgach sarflangan summa «Ovqatlanish» chiqimiga avtomatik tushadi.</Note>
+					<Authority rows={[['So‘rov kiritadi', 'Buxgalter'], ['Tasdiqlaydi', <Leader key="l"/>], ['Pul beradi', 'Buxgalter (kassadan)'],
+						['Hisobotni tekshiradi', 'Buxgalter']]}
+					           note="So‘rovni yaratgan kishi uni tasdiqlay olmaydi. Tekshirilgan hisobot «Ovqatlanish» chiqimiga avtomatik tushadi."/>
 				</div>
 			</div>
 		</Page>

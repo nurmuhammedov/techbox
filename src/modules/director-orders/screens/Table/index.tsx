@@ -7,6 +7,7 @@ import {
     EditButton,
     EditModal,
     Form,
+    Input,
     Modal,
     NumberFormattedInput,
     Pagination,
@@ -18,7 +19,7 @@ import { BUTTON_THEME, FIELD } from 'constants/fields'
 import { defectiveSchema, schema, soldDefectiveSchema, soldSchema } from 'helpers/yup'
 import { useActions, useAdd, useData, useDetail, usePaginatedData, usePagination, useSearchParams } from 'hooks'
 import { ISelectOption } from 'interfaces/form.interface'
-import { FC, useEffect, useMemo } from 'react'
+import { FC, useEffect, useMemo, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -342,6 +343,17 @@ const Index: FC<IProperties> = ({ leader: _leader = false }) => {
         isPending: isAdding
     } = useAdd('services/sold-orders')
 
+    // Mijoz qarzi limitdan oshsa backend sotuvni to'xtatadi; rahbar sabab yozib, bir martalik ruxsat beradi
+    const [creditSale, setCreditSale] = useState<Record<string, unknown> | null>(null)
+    const [creditReason, setCreditReason] = useState('')
+    const afterSale = () => {
+        removeParams('modal', 'updateId')
+        reset({customer: undefined, price: '', money_paid: '', count: ''})
+        setCreditSale(null)
+        setCreditReason('')
+        refetch()
+    }
+
     const {
         mutateAsync: ret,
         isPending: isRet
@@ -507,17 +519,15 @@ const Index: FC<IProperties> = ({ leader: _leader = false }) => {
                                 setError('count', {message: `Omborda ${left} dona bor`})
                                 return
                             }
-                            return add({ ...data, count, order: updateId })
-                                .then(() => {
-                                    // close at once, so a second click cannot sell the same goods again
-                                    removeParams('modal', 'updateId')
-                                    reset({
-                                        customer: undefined,
-                                        price: '',
-                                        money_paid: '',
-                                        count: ''
-                                    })
-                                    refetch()
+                            const payload = { ...data, count, order: updateId }
+                            return add(payload)
+                                // close at once, so a second click cannot sell the same goods again
+                                .then(afterSale)
+                                .catch((err) => {
+                                    if (err?.response?.data?.credit_limit) {
+                                        setCreditSale(payload)
+                                        addParams({ modal: 'credit-override' })
+                                    }
                                 })
                         })()
                     }}
@@ -526,6 +536,26 @@ const Index: FC<IProperties> = ({ leader: _leader = false }) => {
                 </Button>
             </EditModal>
 
+
+            <Modal title="Qarz limiti oshgan — rahbar ruxsati" id="credit-override" style={{ height: '28rem', width: '44rem' }}
+                   onClose={() => setCreditSale(null)}>
+                <Form onSubmit={(e) => e.preventDefault()}>
+                    <div className="span-12 grid gap-xl flex-0">
+                        <div className="span-12" style={{ color: '#64748b' }}>
+                            Mijozning qarzi bu sotuv bilan limitdan oshadi. Baribir sotish uchun sababini yozing — ruxsat kim tomonidan
+                            va nega berilgani buxgalteriyada saqlanadi.
+                        </div>
+                        <div className="span-12">
+                            <Input id="credit_override_reason" label="Ruxsat sababi *" value={creditReason}
+                                   onChange={(e) => setCreditReason(e.target.value)}/>
+                        </div>
+                    </div>
+                </Form>
+                <Button type={FIELD.BUTTON} theme={BUTTON_THEME.PRIMARY} disabled={isAdding || !creditReason.trim() || !creditSale}
+                        onClick={() => creditSale && add({ ...creditSale, credit_override_reason: creditReason.trim() }).then(afterSale)}>
+                    Ruxsat berib sotish
+                </Button>
+            </Modal>
 
             <Modal
                 title={`#${orderId} - ${t('Return order')?.toLowerCase()}`}

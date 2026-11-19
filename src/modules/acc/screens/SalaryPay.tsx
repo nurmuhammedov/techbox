@@ -107,7 +107,12 @@ const SalaryPay = () => {
 										</tr>
 									)
 								})}
-								{!(rows as Row[]).length && <tr><td style={TD} colSpan={5}>Bu davrda hisoblangan maosh yo‘q</td></tr>}
+								{!(rows as Row[]).length && <tr><td style={TD} colSpan={5}>
+									Bu oy uchun tasdiqlangan maosh yo‘q. Yakuniy maosh faqat tasdiqlangan xodimlarga to‘lanadi:
+									1) xodimga maosh sharti kiritiladi, 2) «Maoshni hisoblash», 3) «Tasdiqlashga yuborish», 4) Rahbar tasdiqlaydi.{' '}
+									<a href={`/acc/staff/payroll?month=${f.month}`} style={{color: '#1d4ed8'}}>Maoshlar sahifasiga o‘tish</a>.
+									Avans uchun yuqorida to‘lov turini «Avans» qiling — xodimni o‘zingiz tanlaysiz.
+								</td></tr>}
 								<tr><td style={{...TD, fontWeight: 600}}>Jami · {lines.length} nafar to‘lanadi</td><td style={TD}/><td style={TD}/>
 									<td style={{...TD, fontWeight: 600}}>{money(sum)}</td><td style={TD}/></tr>
 								</tbody>

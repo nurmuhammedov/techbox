@@ -5,7 +5,7 @@ import {useNavigate} from 'react-router-dom'
 import {Column} from 'react-table'
 import DataTable from '../components/DataTable'
 import {FilterRow, QuerySelect, SearchFilter} from '../components/Filters'
-import {API, cur, date, Money, Note, Page, StatCard, Stats, statusOptions, StatusBadge} from '../helpers'
+import {API, cur, date, money, Money, Note, Page, StatCard, Stats, statusOptions, StatusBadge} from '../helpers'
 
 type Row = Record<string, any>
 const big = (v: unknown) => <span style={{fontSize: '1.375rem'}}>{cur(v ?? 0)}</span>
@@ -19,9 +19,15 @@ const Debts = () => {
 
 	const recvCols = useMemo<Column<Row>[]>(() => [
 		{Header: 'Mijoz', accessor: (x: Row) => <div><div>{x.company_name}</div><div style={{color: '#64748b', fontSize: '.8rem'}}>{x.stir ? `STIR ${x.stir}` : x.phone}</div></div>},
+		{Header: 'Sotuvchi', accessor: (x: Row) => (x.sellers ?? []).join(', ') || '—'},
 		{Header: 'Jami summa', accessor: (x: Row) => <Money v={x.total}/>},
 		{Header: 'To‘langan', accessor: (x: Row) => <Money v={x.paid}/>},
-		{Header: 'Qolgan', accessor: (x: Row) => <b><Money v={x.debt}/></b>},
+		{Header: 'Qolgan', accessor: (x: Row) => {
+			const over = x.credit_limit !== null && x.credit_limit !== undefined && Number(x.debt) > Number(x.credit_limit)
+			return <div><b style={{color: over ? '#b91c1c' : undefined}}><Money v={x.debt}/></b>
+				{x.credit_limit !== null && x.credit_limit !== undefined &&
+					<div style={{color: over ? '#b91c1c' : '#64748b', fontSize: '.8rem'}}>limit {money(x.credit_limit)}</div>}</div>
+		}},
 		{Header: 'Muddat', accessor: (x: Row) => date(x.due_date)},
 		{Header: 'Kechikish', accessor: (x: Row) => x.overdue_days ? <span style={{color: '#b91c1c'}}>{x.overdue_days} kun</span> : '—'},
 		{Header: 'Status', accessor: (x: Row) => <StatusBadge status={x.status}/>},

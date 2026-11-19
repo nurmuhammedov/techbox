@@ -7,7 +7,7 @@ import {ReactNode, useEffect, useState} from 'react'
 import {useNavigate, useParams} from 'react-router-dom'
 import {showMessage} from 'utilities/alert'
 import ReasonModal from '../components/ReasonModal'
-import {API, cur, date, Fact, isLeader, money, Note, num, Page, refreshKeys} from '../helpers'
+import {API, Authority, cur, date, Fact, isLeader, Leader, money, Note, num, Page, refreshKeys} from '../helpers'
 
 type Row = Record<string, any>
 const MONTHS = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr']
@@ -139,7 +139,8 @@ const PayrollDetail = () => {
 							)) : <span style={{color: '#94a3b8'}}>To‘lov yo‘q</span>}
 							<Fact label="To‘langan / qoldiq" value={`${money(p.paid_amount)} / ${money(Math.max(Number(p.total) - Number(p.paid_amount), 0))}`}/>
 						</Card>
-						<Note>Hisoblangan maosh tasdiqlanmaguncha kassa yoki bankdan to‘lov qilinmaydi.</Note>
+						<Authority rows={[['Hisoblaydi', 'Buxgalter'], ['Tasdiqlaydi', <Leader key="l"/>], ['To‘laydi', 'Buxgalter — tasdiqdan keyin']]}
+						           note="Maoshni hisoblagan kishi va xodimning o‘zi uni tasdiqlay olmaydi. Tasdiqlanmagan maosh to‘lanmaydi."/>
 					</div>
 				</div>
 			</div>

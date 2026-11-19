@@ -56,7 +56,7 @@ export const RECEIPT_SOURCES: ISelectOption[] = [
 // Status → [label, colour]: one table for every list, so the same word has the same colour everywhere
 const STATUS: Record<string, [string, string]> = {
 	draft: ['Qoralama', '#64748b'],
-	posted: ['Provodkada', '#15803d'],
+	posted: ['Hisobga olingan', '#15803d'],
 	cancelled: ['Bekor qilingan', '#b91c1c'],
 	pending: ['Tasdiqlash kutilmoqda', '#b45309'],
 	approved: ['Tasdiqlangan', '#1d4ed8'],
@@ -167,3 +167,18 @@ export const Money = ({v, c = 'uzs'}: {v: unknown, c?: string}) => <span style={
 
 // A sum in a stat card: a notch smaller than a count, so long amounts fit five cards in a row
 export const StatAmount = ({v}: {v?: Amounts | null}) => <span style={{fontSize: '1.375rem'}}>{amounts(v)}</span>
+
+// Who enters and who approves — the same block as on the penalty page, for every place that needs approval
+export const Authority = ({title = 'Vakolatlar — kim kiritadi, kim tasdiqlaydi', rows, note}: {title?: string, rows: [string, ReactNode][], note?: string}) => (
+	<div style={{background: '#fff', borderRadius: '.75rem', padding: '1.25rem 1.5rem', border: '1px solid var(--gray-pale, #e2e8f0)'}}>
+		<b>{title}</b>
+		{rows.map(([label, value]) => (
+			<div key={label} className="flex justify-between" style={{padding: '.7rem 0', borderBottom: '1px solid var(--gray-pale, #e2e8f0)', gap: '1rem'}}>
+				<span style={{color: '#64748b'}}>{label}</span><span style={{fontWeight: 500, textAlign: 'right'}}>{value}</span>
+			</div>
+		))}
+		{note && <div style={{color: '#64748b', fontSize: '.85rem', marginTop: '.75rem'}}>{note}</div>}
+	</div>
+)
+
+export const Leader = () => <span style={{color: '#1d4ed8'}}>Rahbar</span>

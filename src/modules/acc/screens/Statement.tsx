@@ -1,12 +1,14 @@
-import {Button, Card, PageTitle, ReactTable} from 'components'
+import {Button, Card, NumberFormattedInput, PageTitle, ReactTable} from 'components'
 import {Plus} from 'assets/icons'
 import {BUTTON_THEME} from 'constants/fields'
-import {useData, useSearchParams} from 'hooks'
-import {useMemo} from 'react'
+import {useAppContext, useData, useSearchParams} from 'hooks'
+import interceptor from 'libraries/interceptor'
+import {showMessage} from 'utilities/alert'
+import {useEffect, useMemo, useState} from 'react'
 import {useNavigate, useParams} from 'react-router-dom'
 import {Column} from 'react-table'
 import {DateRange, FilterRow} from '../components/Filters'
-import {API, cur, date, money, Page, StatCard, Stats, StatusBadge} from '../helpers'
+import {API, cur, date, isLeader, money, num, Page, StatCard, Stats, StatusBadge} from '../helpers'
 
 type Row = Record<string, any> & {id: string | number}
 const big = (v: unknown) => <span style={{fontSize: '1.375rem'}}>{cur(v ?? 0)}</span>
@@ -15,7 +17,16 @@ const Statement = () => {
 	const {id} = useParams()
 	const navigate = useNavigate()
 	const {paramsObject: {start_date, end_date}} = useSearchParams()
-	const {data, isPending} = useData<Row>(`${API}/receivables/${id}/statement`, !!id, {start_date, end_date})
+	const {data, isPending, refetch} = useData<Row>(`${API}/receivables/${id}/statement`, !!id, {start_date, end_date})
+	const {user} = useAppContext()
+	const [limit, setLimit] = useState('')
+	useEffect(() => setLimit(data?.credit_limit ?? ''), [data?.credit_limit])
+	const saveLimit = () => interceptor.patch(`${API}/receivables/${id}/credit-limit`, {credit_limit: num(limit) || null})
+		.then(() => {
+			showMessage('Saqlandi', 'success')
+			refetch()
+		})
+	const over = data?.effective_credit_limit !== null && data?.effective_credit_limit !== undefined && Number(data?.debt) > Number(data?.effective_credit_limit)
 	const columns = useMemo<Column<Row>[]>(() => [
 		{Header: 'Sana', accessor: (r: Row) => date(r.date)},
 		{Header: 'Hujjat / operatsiya', accessor: (r: Row) => `${r.document} · ${r.description}`},
@@ -42,6 +53,26 @@ const Statement = () => {
 				<StatCard label="Avans (ortiqcha)" value={big(data?.advance)}/>
 				<StatCard label="Holati" value={data ? <StatusBadge status={data.status}/> : '-'}/>
 			</Stats>
+			<Card screen={false} style={{padding: '1rem 1.25rem', marginBottom: '1rem'}}>
+				<div className="flex align-center gap-lg" style={{flexWrap: 'wrap'}}>
+					<div style={{flex: 1, minWidth: '16rem'}}>
+						<div style={{color: '#64748b', fontSize: '.875rem'}}>Sotuvchi (mijoz bilan ishlaydi)</div>
+						<b>{(data?.sellers ?? []).join(', ') || '—'}</b>
+					</div>
+					<div style={{flex: 1, minWidth: '16rem'}}>
+						<div style={{color: '#64748b', fontSize: '.875rem'}}>Qarz limiti {data?.credit_limit === null ? '(umumiy)' : ''}</div>
+						<b style={{color: over ? '#b91c1c' : undefined}}>
+							{data?.effective_credit_limit !== null && data?.effective_credit_limit !== undefined ? cur(data.effective_credit_limit) : 'Cheklovsiz'}
+							{over ? ' — oshib ketgan, yangi sotuv to‘xtatiladi' : ''}
+						</b>
+					</div>
+					{isLeader(user) && <>
+						<div style={{width: '16rem'}}><NumberFormattedInput id="credit_limit" placeholder="Mijoz limiti (bo‘sh — umumiy)" value={limit}
+						                                                   allowDecimals disableGroupSeparators={false} onChange={(v) => setLimit(v as string)}/></div>
+						<Button theme={BUTTON_THEME.OUTLINE} onClick={saveLimit}>Limitni saqlash</Button>
+					</>}
+				</div>
+			</Card>
 			<Card>
 				<FilterRow><b style={{marginRight: 'auto'}}>Akt-sverka</b><DateRange/></FilterRow>
 				<ReactTable columns={columns} data={rows} isLoading={isPending}/>

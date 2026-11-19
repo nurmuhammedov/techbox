@@ -3,7 +3,7 @@ import {useData, useSearchParams} from 'hooks'
 import {useEffect, useState} from 'react'
 import {useParams} from 'react-router-dom'
 import FormPage from '../components/FormPage'
-import {API, AsideTitle, CURRENCIES, cur, date, Fact, money, Note, num, PAYMENT_METHODS, RECEIPT_SOURCES, today} from '../helpers'
+import {API, AsideTitle, CURRENCIES, cur, date, Authority, Fact, money, num, PAYMENT_METHODS, RECEIPT_SOURCES, today} from '../helpers'
 
 type Row = Record<string, any>
 
@@ -72,7 +72,8 @@ const Aside = ({values}: {values: Row}) => {
 			<Fact label="Joriy kirim" value={<span style={{color: '#15803d'}}>{cur(amount, values.currency)}</span>}/>
 			<Fact label="Ortiqcha (avans)" value={cur(Math.max(amount - debt, 0) + Number(data?.advance ?? 0))}/>
 			<Fact label="Qoladigan qarz" value={cur(Math.max(debt - amount, 0))}/>
-			<Note>Bitta to‘lovni bir nechta buyurtmaga taqsimlash mumkin. Saqlangan kirim darhol hisobga olinadi, o‘chirilmaydi — faqat teskari operatsiya (bekor qilish) bilan qaytariladi.</Note>
+			<Authority rows={[['Kiritadi', 'Buxgalter'], ['Tasdiqlash', 'kerak emas — saqlanganda hisobga olinadi'], ['Bekor qiladi', 'Buxgalter, sababi bilan']]}
+			           note="Kirim kassaga tushgan pul, shuning uchun alohida tasdiqlanmaydi. Bitta to‘lovni bir nechta buyurtmaga taqsimlash mumkin."/>
 		</>
 	)
 }

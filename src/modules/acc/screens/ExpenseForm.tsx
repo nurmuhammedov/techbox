@@ -1,7 +1,7 @@
 import {useData, useSearchParams} from 'hooks'
 import {useParams} from 'react-router-dom'
 import FormPage from '../components/FormPage'
-import {API, AsideTitle, CURRENCIES, cur, date, DEPARTMENTS, Fact, isoDate, labelOf, money, Note, num, PAYMENT_METHODS, today} from '../helpers'
+import {API, AsideTitle, CURRENCIES, cur, date, DEPARTMENTS, Fact, isoDate, labelOf, Authority, Leader, money, Note, num, PAYMENT_METHODS, today} from '../helpers'
 
 type Row = Record<string, any>
 
@@ -66,7 +66,7 @@ const ExpenseForm = () => {
 					{name: 'payment_method', label: 'To‘lov usuli', type: 'select', options: PAYMENT_METHODS},
 					{name: 'account', label: 'Kassa / bank hisobi', type: 'select', source: {endpoint: `${API}/accounts/select`, label: (r) => r.label}},
 					{name: 'department', label: 'Bo‘lim', type: 'select', options: DEPARTMENTS},
-					{name: 'order', label: 'Buyurtma (ixtiyoriy)', type: 'select', source: {endpoint: `${API}/orders/select`, label: (r) => r.label}},
+					{name: 'order', label: 'Ishlab chiqarish buyurtmasi (tannarx uchun)', type: 'select', source: {endpoint: `${API}/orders/select`, label: (r) => r.label}},
 					{name: 'responsible', label: 'Mas’ul shaxs', type: 'select', source: {endpoint: `${API}/employees/select`, label: (r) => r.label}},
 					{name: 'due_date', label: 'To‘lov muddati', type: 'date'},
 					...(cat?.code === 'logistics' ? [{name: 'transport', label: 'Transport', type: 'select' as const,
@@ -86,7 +86,8 @@ const ExpenseForm = () => {
 						<Fact label="Summa" value={v.amount ? cur(num(v.amount), v.currency) : '-'}/>
 						<Fact label="Bo‘lim" value={v.department ? labelOf(DEPARTMENTS, v.department) : '-'}/>
 						<Fact label="To‘lov usuli" value={v.payment_method ? labelOf(PAYMENT_METHODS, v.payment_method) : '-'}/>
-						<Note>Chiqim Rahbar tasdiqlagandan keyin to‘lanadi. Qoralama hech qayerda hisobga olinmaydi.</Note>
+						<Authority rows={[['Kiritadi', 'Buxgalter'], ['Tasdiqlaydi', <Leader key="l"/>], ['To‘laydi', 'Buxgalter — tasdiqdan keyin']]}
+						           note="Kirituvchi o‘z chiqimini tasdiqlay olmaydi. Qoralama hech qayerda hisobga olinmaydi."/>
 						<Duplicates v={v}/>
 					</>
 				)
