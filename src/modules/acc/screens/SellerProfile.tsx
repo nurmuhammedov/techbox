@@ -125,7 +125,7 @@ const SellerProfile = () => {
 									<table style={{width: '100%', borderCollapse: 'collapse', background: '#fff', border: '1px solid var(--gray-pale, #e2e8f0)', borderRadius: '.5rem'}}>
 										<thead><tr>{['Buyurtma', 'Mahsulot', 'Miqdor', 'Summa', 'To‘langan', 'Sana', 'Ishlab chiqarish', 'To‘lov'].map(h => <th key={h} style={TH}>{h}</th>)}</tr></thead>
 										<tbody>{(c.items as Row[]).map((i, k) => (
-											<tr key={k}><td style={{...TD, color: '#2563eb'}}>ORD-{i.order}</td><td style={TD}>{i.product || i.name}</td>
+											<tr key={k}><td style={{...TD, color: '#2563eb'}}>{i.order ? `ORD-${i.order}` : i.name}</td><td style={TD}>{i.product || i.name}</td>
 												<td style={TD}>{money(i.count)} dona</td><td style={TD}>{money(i.total)}</td><td style={TD}>{money(i.paid)}</td>
 												<td style={TD}>{date(i.date)}</td><td style={TD}>{i.production}</td><td style={TD}><StatusBadge status={i.payment}/></td></tr>
 										))}</tbody>

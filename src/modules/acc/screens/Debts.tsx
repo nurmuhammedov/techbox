@@ -12,14 +12,18 @@ const big = (v: unknown) => <span style={{fontSize: '1.375rem'}}>{cur(v ?? 0)}</
 
 const Debts = () => {
 	const navigate = useNavigate()
-	const {paramsObject: {tab = 'receivables', search, status}} = useSearchParams()
+	const {paramsObject: {tab = 'receivables', search, status, seller, due}} = useSearchParams()
+	const {data: sellerList = []} = useData<Row[]>(`${API}/sellers/select`, tab === 'receivables')
+	const sellerOpts = [{value: '', label: 'Sotuvchi: barchasi'}, ...(sellerList as Row[]).map(x => ({value: String(x.value), label: x.label}))]
+	const dueOpts = [{value: '', label: 'Muddat: barchasi'}, {value: 'overdue', label: 'Muddati o‘tgan'},
+		{value: 'week', label: '7 kun ichida'}, {value: 'month', label: '30 kun ichida'}]
 	const {data: r} = useData<Row>(`${API}/receivables/summary`, tab === 'receivables')
 	const {data: p} = useData<Row>(`${API}/payables/summary`, tab === 'payables')
 	const b = r?.buckets ?? {}
 
 	const recvCols = useMemo<Column<Row>[]>(() => [
 		{Header: 'Mijoz', accessor: (x: Row) => <div><div>{x.company_name}</div><div style={{color: '#64748b', fontSize: '.8rem'}}>{x.stir ? `STIR ${x.stir}` : x.phone}</div></div>},
-		{Header: 'Sotuvchi', accessor: (x: Row) => (x.sellers ?? []).join(', ') || '—'},
+		{Header: 'Sotuvchi', accessor: (x: Row) => (x.sellers ?? []).map((s: Row) => s.name).join(', ') || '—'},
 		{Header: 'Jami summa', accessor: (x: Row) => <Money v={x.total}/>},
 		{Header: 'To‘langan', accessor: (x: Row) => <Money v={x.paid}/>},
 		{Header: 'Qolgan', accessor: (x: Row) => {
@@ -62,8 +66,13 @@ const Debts = () => {
 				</Stats>
 				{!!r?.overdue_customers && <Note style={{background: '#fef2f2', color: '#991b1b', marginBottom: '1rem'}}>
 					Muddati o‘tgan qarzdorlik: {r.overdue_customers} ta mijoz, jami {cur(r.overdue_total)}.</Note>}
-				<DataTable endpoint={`${API}/receivables`} params={{search, status}} columns={recvCols}
-				           filters={<FilterRow><SearchFilter placeholder="Mijoz yoki STIR"/><QuerySelect query="status" options={statuses}/></FilterRow>}/>
+				<DataTable endpoint={`${API}/receivables`} params={{search, status, seller, due}} columns={recvCols}
+				           filters={<FilterRow>
+					           <SearchFilter placeholder="Mijoz yoki STIR"/>
+					           <QuerySelect query="seller" width="16rem" options={sellerOpts}/>
+					           <QuerySelect query="status" width="16rem" options={statuses}/>
+					           <QuerySelect query="due" width="16rem" options={dueOpts}/>
+				           </FilterRow>}/>
 			</> : <>
 				<Stats>
 					<StatCard label="Jami kreditorlik" value={big(p?.total)}/>

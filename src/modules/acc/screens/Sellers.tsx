@@ -40,7 +40,8 @@ const Sellers = () => {
 			</Stats>
 			<Card>
 				<FilterRow><SearchFilter placeholder="Sotuvchi"/></FilterRow>
-				<ReactTable columns={columns} data={(data?.results ?? []) as Row[]} isLoading={isPending}/>
+				<ReactTable columns={columns} data={(data?.results ?? []) as Row[]} isLoading={isPending}
+				            handleRow={(sid) => navigate(`${sid}?range=${range.range}`)}/>
 			</Card>
 		</Page>
 	)

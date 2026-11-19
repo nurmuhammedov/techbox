@@ -133,8 +133,11 @@ const Expeditor = () => {
 								setIssueRow(r)
 								addParams({modal: 'issue'})
 							}}>Pul berish</Button>}
-							{['issued', 'reported', 'verified', 'returned'].includes(r.status) &&
-								<Button mini theme={BUTTON_THEME.OUTLINE} onClick={() => navigate(`${r.id}/report`)}>Hisobot</Button>}
+							{['issued', 'reported', 'verified', 'returned'].includes(r.status)
+								? <Button mini theme={BUTTON_THEME.OUTLINE} onClick={() => navigate(`${r.id}/report`)}>
+									{['issued', 'reported'].includes(r.status) ? 'Mahsulotlarni kiritish' : 'Hisobot'}</Button>
+								: ['pending', 'approved'].includes(r.status) &&
+								<span style={{color: '#94a3b8', fontSize: '.8rem'}}>Mahsulotlar pul berilgach kiritiladi</span>}
 						</div>
 					)}
 					fields={[

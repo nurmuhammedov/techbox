@@ -14,7 +14,7 @@ import {FilterRow, MonthFilter, QuerySelect, SearchFilter, useMonth} from '../co
 import ReasonModal from '../components/ReasonModal'
 import {
 	API, cur, date, DEPARTMENTS, isLeader, Money, money, num, Page, refreshKeys, SALARY_TYPES, StatCard, Stats,
-	statusOptions, StatusBadge
+	statusOptions, StatusBadge, PAGE_FONT
 } from '../helpers'
 
 type Row = Record<string, any>
@@ -77,6 +77,7 @@ const Payroll = () => {
 	const params = {search, status, salary_type, department, ...month}
 	const {data: s} = useData<Row>(`${API}/payrolls/summary`, true, params)
 	const [profile, setProfile] = useState<Row | null>(null)
+	const [payment, setPayment] = useState<Row | null>(null)
 	const {data: page} = useData<Row>(`${API}/payrolls`, tab === 'payrolls', {...params, page_size: 1000})
 
 	const calculate = () => interceptor.post(`${API}/payrolls/calculate`, month).then((r) => {
@@ -138,7 +139,12 @@ const Payroll = () => {
 		{Header: 'Sana', accessor: (r: Row) => date(r.date)},
 		{Header: 'Turi', accessor: (r: Row) => r.kind_display},
 		{Header: 'Davr', accessor: (r: Row) => String(r.period).slice(0, 7)},
-		{Header: 'Xodimlar', accessor: (r: Row) => `${r.employees.length} ta`},
+		{Header: 'Xodimlar', accessor: (r: Row) => (
+			<a style={{color: '#1d4ed8', cursor: 'pointer', whiteSpace: 'nowrap'}} onClick={() => {
+				setPayment(r)
+				addParams({modal: 'salary-lines'})
+			}}>{r.employees.length} ta xodim</a>
+		)},
 		{Header: 'Summa', accessor: (r: Row) => <Money v={r.total}/>},
 		{Header: 'To‘lov', accessor: (r: Row) => `${r.payment_method_display} · ${r.account_name}`},
 		{Header: 'Status', accessor: (r: Row) => <StatusBadge status={r.status}/>},
@@ -188,6 +194,20 @@ const Payroll = () => {
 				           </FilterRow>}/>
 			)}
 			<ProfileModal row={profile} onDone={refresh}/>
+			<Modal id="salary-lines" title={payment ? `${payment.number} · ${payment.kind_display} · ${String(payment.period).slice(0, 7)}` : ''}
+			       style={{width: '46rem', height: '30rem'}} onClose={() => setPayment(null)}>
+				<div className="flex flex-col" style={{...PAGE_FONT, gap: '.25rem', overflowY: 'auto'}}>
+					{((payment?.employees ?? []) as Row[]).map((e) => (
+						<div key={e.employee} className="flex justify-between"
+						     style={{padding: '.7rem 0', borderBottom: '1px solid var(--gray-pale, #e2e8f0)', gap: '1rem'}}>
+							<span>{e.employee_name}</span><b><Money v={e.amount}/></b>
+						</div>
+					))}
+					{payment && <div className="flex justify-between" style={{padding: '.7rem 0'}}>
+						<span style={{color: '#64748b'}}>Jami · {payment.employees.length} nafar</span><b><Money v={payment.total}/></b>
+					</div>}
+				</div>
+			</Modal>
 			<ReasonModal id="reject-payroll" title="Maoshni rad etish" label="Sabab" field="comment" button="Rad etish"
 			             url={(t) => `${API}/payrolls/${t}/reject`} onDone={refresh}/>
 			<ReasonModal id="cancel-salary" title="Maosh to‘lovini bekor qilish" label="Sabab (teskari operatsiya)" button="Bekor qilish"

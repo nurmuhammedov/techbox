@@ -1,9 +1,10 @@
-import {Button, Card, NumberFormattedInput, PageTitle, ReactTable} from 'components'
+import {Button, Card, NumberFormattedInput, PageTitle, ReactTable, Select} from 'components'
 import {Plus} from 'assets/icons'
 import {BUTTON_THEME} from 'constants/fields'
 import {useAppContext, useData, useSearchParams} from 'hooks'
 import interceptor from 'libraries/interceptor'
 import {showMessage} from 'utilities/alert'
+import {getSelectValue} from 'utilities/common'
 import {useEffect, useMemo, useState} from 'react'
 import {useNavigate, useParams} from 'react-router-dom'
 import {Column} from 'react-table'
@@ -20,6 +21,13 @@ const Statement = () => {
 	const {data, isPending, refetch} = useData<Row>(`${API}/receivables/${id}/statement`, !!id, {start_date, end_date})
 	const {user} = useAppContext()
 	const [limit, setLimit] = useState('')
+	const {data: sellerList = []} = useData<Row[]>(`${API}/sellers/select`, isLeader(user))
+	const sellerOpts = [{value: '', label: 'Biriktirilmagan'}, ...(sellerList as Row[]).map(x => ({value: x.value, label: x.label}))]
+	const assigned = (data?.sellers ?? [])[0]?.id ?? ''
+	const saveSeller = (v: unknown) => interceptor.patch(`${API}/receivables/${id}/seller`, {seller: v || null}).then(() => {
+		showMessage('Sotuvchi biriktirildi', 'success')
+		refetch()
+	})
 	useEffect(() => setLimit(data?.credit_limit ?? ''), [data?.credit_limit])
 	const saveLimit = () => interceptor.patch(`${API}/receivables/${id}/credit-limit`, {credit_limit: num(limit) || null})
 		.then(() => {
@@ -57,7 +65,10 @@ const Statement = () => {
 				<div className="flex align-center gap-lg" style={{flexWrap: 'wrap'}}>
 					<div style={{flex: 1, minWidth: '16rem'}}>
 						<div style={{color: '#64748b', fontSize: '.875rem'}}>Sotuvchi (mijoz bilan ishlaydi)</div>
-						<b>{(data?.sellers ?? []).join(', ') || '—'}</b>
+						{isLeader(user)
+							? <div style={{width: '20rem'}}><Select id="seller" options={sellerOpts} value={getSelectValue(sellerOpts, assigned)}
+							                                       defaultValue={getSelectValue(sellerOpts, assigned)} handleOnChange={saveSeller}/></div>
+							: <b>{(data?.sellers ?? []).map((x: Row) => x.name).join(', ') || '—'}</b>}
 					</div>
 					<div style={{flex: 1, minWidth: '16rem'}}>
 						<div style={{color: '#64748b', fontSize: '.875rem'}}>Qarz limiti {data?.credit_limit === null ? '(umumiy)' : ''}</div>
