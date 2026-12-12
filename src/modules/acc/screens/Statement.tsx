@@ -117,7 +117,7 @@ const Statement = () => {
 							</tr>
 							</thead>
 							<tbody>
-							{(data.credit_limit_history as Row[]).map((h) => (
+							{(data?.credit_limit_history as Row[]).map((h) => (
 								<tr key={`h-${h.id}`}>
 									<td style={{padding: '.5rem .6rem', borderTop: '1px solid #e2e8f0', fontSize: '.875rem'}}>{h.date}</td>
 									<td style={{padding: '.5rem .6rem', borderTop: '1px solid #e2e8f0', fontSize: '.875rem'}}>
@@ -148,7 +148,7 @@ const Statement = () => {
 								</tr>
 								</thead>
 								<tbody>
-								{(data.credit_overrides as Row[]).map((o) => (
+								{(data?.credit_overrides as Row[]).map((o) => (
 									<tr key={`o-${o.id}`}>
 										<td style={{padding: '.5rem .6rem', borderTop: '1px solid #e2e8f0', fontSize: '.875rem'}}>{o.date}</td>
 										<td style={{padding: '.5rem .6rem', borderTop: '1px solid #e2e8f0', fontSize: '.875rem'}}>{cur(o.debt)}</td>
