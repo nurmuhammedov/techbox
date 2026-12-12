@@ -78,7 +78,7 @@ const Expenses = () => {
 			<PageTitle>
 				<div className="flex gap-lg align-center">
 					<MonthFilter/>
-					<Button icon={<Plus/>} onClick={() => navigate(`add${category && category !== 'salary' ? `?category=${category}` : ''}`)}>Chiqim qo‘shish</Button>
+					<Button icon={<Plus/>} onClick={() => navigate(`add${category ? `?category=${category}` : ''}`)}>Chiqim qo‘shish</Button>
 				</div>
 			</PageTitle>
 			<Tab query="category" fallbackValue="" tabs={[{value: '', label: 'Barchasi'}, ...(cats as Row[]).map(c => ({value: c.code, label: c.name}))]}/>

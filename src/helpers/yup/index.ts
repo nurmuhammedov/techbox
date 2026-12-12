@@ -335,7 +335,12 @@ export const supplierSchema = yup.object().shape({
     name: yup
         .string()
         .trim()
-        .required('This field is required')
+        .required('This field is required'),
+    opening_debt: yup
+        .number()
+        .transform((_, originalValue) => (originalValue === '' || originalValue === null || originalValue === undefined ? null : Number(originalValue)))
+        .nullable()
+        .min(0, 'Must be 0 or greater')
 })
 
 const formatSchema = yup.object().shape({
@@ -918,7 +923,12 @@ const clientsSchema = yup.object().shape({
     fullname: yup.string().trim().required('This field is required'),
     partnership_year: yup.string().trim().nullable(),
     stir: yup.string().trim().nullable().transform(value => value ? value : null).length(9, 'The entered date is not valid'),
-    phone: yup.string().trim().required('This field is required').length(17, 'The entered date is not valid')
+    phone: yup.string().trim().required('This field is required').length(17, 'The entered date is not valid'),
+    opening_debt: yup
+        .number()
+        .transform((_, originalValue) => (originalValue === '' || originalValue === null || originalValue === undefined ? null : Number(originalValue)))
+        .nullable()
+        .min(0, 'Must be 0 or greater')
 })
 
 

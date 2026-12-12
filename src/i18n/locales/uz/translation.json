@@ -358,5 +358,9 @@
   "Tariff name": "Tarif nomi",
   "From time": "Boshlanish vaqti",
   "To time": "Tugash vaqti",
-  "bo‘sh = cheksiz": "bo‘sh = cheksiz"
+  "bo‘sh = cheksiz": "bo‘sh = cheksiz",
+  "Initial debt (before system)": "Tizimdan oldingi qarzdorlik (so‘m)",
+  "Initial debt": "Boshlang‘ich qarzdorlik",
+  "Must be 0 or greater": "0 dan kichik bo‘lmasligi kerak",
+  "so'm": "so‘m"
 }

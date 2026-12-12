@@ -41,6 +41,7 @@ export const QuerySelect = ({query, options, width = '18rem'}: {query: string, o
 // The month button and dropdown of the Communal statistics page, bound to ?month=YYYY-MM
 export const MonthFilter = () => {
 	const {paramsObject, addParams} = useSearchParams()
+	const hasRange = Boolean(paramsObject.start_date || paramsObject.end_date)
 	const month = (paramsObject.month as string) || thisMonth()
 	const [y, m] = month.split('-').map(Number)
 	const [open, setOpen] = useState(false)
@@ -56,35 +57,40 @@ export const MonthFilter = () => {
 	}, [])
 
 	return (
-		<div style={{position: 'relative'}} ref={ref}>
-			<button type="button" className={classes.monthYearTrigger} onClick={() => {
-				setYear(y)
-				setOpen(!open)
-			}}>
-				<Calendar size={18}/>
-				<span>{MONTHS[m - 1]} {y}</span>
-			</button>
-			{open && (
-				<div className={classes.monthDropdown} style={{right: 0}}>
-					<div className={classes.dropdownHeader}>
-						<button type="button" className={classes.yearButton} onClick={() => setYear(year - 1)}><ChevronLeft size={16}/></button>
-						<span className={classes.yearLabel}>{year}</span>
-						<button type="button" className={classes.yearButton} onClick={() => setYear(year + 1)}><ChevronRight size={16}/></button>
+		<div className="flex gap-lg align-center" style={{flexWrap: 'wrap'}}>
+			<div style={{position: 'relative'}} ref={ref}>
+				<button type="button" className={classes.monthYearTrigger}
+				        style={hasRange ? {opacity: 0.65} : undefined}
+				        onClick={() => {
+					        setYear(y)
+					        setOpen(!open)
+				        }}>
+					<Calendar size={18}/>
+					<span>{hasRange ? 'Oy tanlash' : `${MONTHS[m - 1]} ${y}`}</span>
+				</button>
+				{open && (
+					<div className={classes.monthDropdown} style={{right: 0}}>
+						<div className={classes.dropdownHeader}>
+							<button type="button" className={classes.yearButton} onClick={() => setYear(year - 1)}><ChevronLeft size={16}/></button>
+							<span className={classes.yearLabel}>{year}</span>
+							<button type="button" className={classes.yearButton} onClick={() => setYear(year + 1)}><ChevronRight size={16}/></button>
+						</div>
+						<div className={classes.monthsGrid}>
+							{MONTHS_SHORT.map((name, i) => (
+								<button key={name} type="button"
+								        className={`${classes.monthButton} ${!hasRange && year === y && i === m - 1 ? classes.active : ''}`}
+								        onClick={() => {
+									        addParams({month: `${year}-${String(i + 1).padStart(2, '0')}`}, 'page', 'start_date', 'end_date')
+									        setOpen(false)
+								        }}>
+									{name}
+								</button>
+							))}
+						</div>
 					</div>
-					<div className={classes.monthsGrid}>
-						{MONTHS_SHORT.map((name, i) => (
-							<button key={name} type="button"
-							        className={`${classes.monthButton} ${year === y && i === m - 1 ? classes.active : ''}`}
-							        onClick={() => {
-								        addParams({month: `${year}-${String(i + 1).padStart(2, '0')}`}, 'page')
-								        setOpen(false)
-							        }}>
-								{name}
-							</button>
-						))}
-					</div>
-				</div>
-			)}
+				)}
+			</div>
+			<DateRange/>
 		</div>
 	)
 }
@@ -92,13 +98,13 @@ export const MonthFilter = () => {
 // Free date range for the statement, with the app's date picker
 export const DateRange = () => {
 	const {paramsObject, addParams, removeParams} = useSearchParams()
-	const set = (key: string) => (v: string | null) => v ? addParams({[key]: v}, 'page') : removeParams(key)
+	const set = (key: string) => (v: string | null) => v ? addParams({[key]: v}, 'page', 'month') : removeParams(key, 'page')
 	return (
 		<>
-			<div style={{width: '16rem'}}>
+			<div style={{width: '13rem'}}>
 				<DatePicker id="start_date" placeholder="Dan" value={(paramsObject.start_date as string) ?? null} onChange={set('start_date')}/>
 			</div>
-			<div style={{width: '16rem'}}>
+			<div style={{width: '13rem'}}>
 				<DatePicker id="end_date" placeholder="Gacha" value={(paramsObject.end_date as string) ?? null} onChange={set('end_date')}/>
 			</div>
 		</>
@@ -107,5 +113,13 @@ export const DateRange = () => {
 
 export const useMonth = () => {
 	const {paramsObject} = useSearchParams()
+	const start_date = paramsObject.start_date as string | undefined
+	const end_date = paramsObject.end_date as string | undefined
+	if (start_date || end_date) {
+		return {
+			...(start_date ? {start_date} : {}),
+			...(end_date ? {end_date} : {}),
+		}
+	}
 	return {month: (paramsObject.month as string) || thisMonth()}
 }

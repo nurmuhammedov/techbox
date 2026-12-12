@@ -92,7 +92,9 @@ const ReceiptForm = () => {
 			endpoint={`${API}/receipts`}
 			id={id}
 			back="/acc/money/receipts"
-			draft
+			draft={!id || detail?.status === 'draft'}
+			multi={!id}
+			onQueued={() => setAlloc({})}
 			submitLabel="Saqlash"
 			defaults={{source: 'customer_payment', customer: customer ? Number(customer) : undefined, amount: '', date: today(),
 				payment_method: undefined, account: undefined, document_number: '', currency: 'uzs', comment: '', receipt_file: null}}

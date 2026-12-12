@@ -9,6 +9,7 @@ interface IClientDetail {
 	phone: string;
 	partnership_year: string;
 	stir?: string | null;
+	opening_debt?: number | string | null;
 }
 
 export type {

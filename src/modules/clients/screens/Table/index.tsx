@@ -73,6 +73,13 @@ const Index: FC<IProperties> = ({order = false}) => {
 				accessor: (row: IClientDetail) => row.stir
 			},
 			{
+				Header: t('Initial debt'),
+				accessor: (row: IClientDetail) => {
+					const val = Number(row.opening_debt || 0)
+					return val ? `${val.toLocaleString('ru-RU')} ${t("so'm")}` : '—'
+				}
+			},
+			{
 				Header: t('Actions'),
 				accessor: (row: IClientDetail) => (
 					<div className="flex items-start gap-lg">

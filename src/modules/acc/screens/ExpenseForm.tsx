@@ -22,15 +22,17 @@ const ExpenseForm = () => {
 	const {id} = useParams()
 	const {paramsObject: {category}} = useSearchParams()
 	const {data: cats = []} = useData<Row[]>(`${API}/categories`)
-	const list = (cats as Row[]).filter(c => c.code !== 'salary')
+	const list = cats as Row[]
 	const preset = list.find(c => c.code === category)?.id
 	return (
 		<FormPage
+			key={id || preset || 'new'}
 			title={id ? 'Chiqimni tahrirlash' : 'Chiqim qo‘shish'}
 			endpoint={`${API}/expenses`}
 			id={id}
 			back="/acc/money/expenses"
 			draft
+			multi={!id}
 			submitLabel="Tasdiqlashga yuborish"
 			defaults={{date: today(), category: preset, subcategory: undefined, description: '', supplier: undefined, counterparty: '',
 				amount: '', currency: 'uzs', payment_method: undefined, account: undefined, department: undefined, order: undefined,

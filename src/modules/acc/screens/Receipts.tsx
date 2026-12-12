@@ -36,10 +36,8 @@ const Receipts = () => {
 		{
 			Header: 'Amallar', accessor: (r: Row) => (
 				<div className="flex items-start gap-lg">
-					{r.status === 'draft' && <>
-						<EditButton onClick={() => navigate(`${r.id}/edit`)}/>
-						<DeleteButton id={r.id}/>
-					</>}
+					{r.status !== 'cancelled' && <EditButton onClick={() => navigate(`${r.id}/edit`)}/>}
+					{r.status === 'draft' && <DeleteButton id={r.id}/>}
 					{r.status === 'posted' && <Button mini theme={BUTTON_THEME.DANGER_OUTLINE} style={{whiteSpace: 'nowrap'}}
 					                                  onClick={() => addParams({modal: 'cancel-receipt', target: r.id})}>Bekor qilish</Button>}
 				</div>

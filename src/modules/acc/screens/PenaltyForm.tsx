@@ -28,7 +28,7 @@ const EFFECT: Record<string, string> = {
 
 const PenaltyForm = () => {
 	const {id} = useParams()
-	const {paramsObject: {subject}} = useSearchParams()
+	const {paramsObject: {subject, customer, reason}} = useSearchParams()
 	const {data: meta} = useData<Row>(`${API}/penalties/meta`)
 	return (
 		<FormPage
@@ -37,7 +37,8 @@ const PenaltyForm = () => {
 			id={id}
 			back="/acc/staff/penalties"
 			submitLabel="Saqlash"
-			defaults={{date: today(), subject: subject || 'customer', reason: undefined, customer: undefined, employee: undefined,
+			defaults={{date: today(), subject: subject || 'customer', reason: reason || undefined,
+				customer: customer ? Number(customer) : undefined, employee: undefined,
 				supplier: undefined, transport: undefined, order: undefined, counterparty: '', department: undefined, basis: '',
 				description: '', method: 'fixed', base_amount: '', rate: '', days: '', quantity: '', unit_price: '', cap_percent: '',
 				deduct_period: null, manual_amount: '', override_reason: '', documents: []}}

@@ -32,7 +32,8 @@ const Index: FC<IProperties> = ({edit = false}) => {
 			fullname: '',
 			partnership_year: undefined,
 			phone: '',
-			stir: ''
+			stir: '',
+			opening_debt: null as number | null
 		},
 		resolver: yupResolver(clientsSchema)
 	})
@@ -51,7 +52,8 @@ const Index: FC<IProperties> = ({edit = false}) => {
 				company_name: data.company_name,
 				stir: data.stir,
 				partnership_year: data.partnership_year,
-				phone: data.phone
+				phone: data.phone,
+				opening_debt: data.opening_debt != null ? Number(data.opening_debt) : null
 			})
 		}
 	}, [data, edit, reset])
@@ -166,6 +168,23 @@ const Index: FC<IProperties> = ({edit = false}) => {
 									allowDecimals={false}
 									label="TIN"
 									error={errors?.stir?.message}
+									{...field}
+								/>
+							)}
+						/>
+					</div>
+
+					<div className="span-4">
+						<Controller
+							control={control}
+							name="opening_debt"
+							render={({field}) => (
+								<NumberFormattedInput
+									id="opening_debt"
+									allowDecimals={true}
+									label="Initial debt (before system)"
+									placeholder="0"
+									error={errors?.opening_debt?.message}
 									{...field}
 								/>
 							)}

@@ -71,6 +71,12 @@ const DriverHome = () => {
 						<span>Keyingi manzil: <b>{stop.factory_name || stop.customer_name}</b>{stop.factory_address ? `, ${stop.factory_address}` : ''}</span>
 					)}
 				</button>
+			) : data.direct_shipments_count > 0 ? (
+				<button type="button" className="flex flex-col gap-sm" onClick={() => navigate('/driver/trips')}
+					style={{...CARD, font: 'inherit', textAlign: 'left', cursor: 'pointer'}}>
+					<b>Sizga biriktirilgan jo‘natmalar: {data.direct_shipments_count} ta</b>
+					<span style={MUTED}>Ko‘rish va qabul qilish uchun bosing</span>
+				</button>
 			) : (
 				<div style={CARD}>Hozircha sizga reys biriktirilmagan.</div>
 			)}
