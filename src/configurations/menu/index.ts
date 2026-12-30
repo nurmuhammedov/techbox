@@ -8,6 +8,7 @@ import {
     Package, 
     Contact, 
     ShoppingCart, 
+    Palette,
     Container, 
     ClipboardList, 
     ListTodo, 
@@ -158,6 +159,22 @@ export const menu: IMenuItem[] = [
 		href: '/orders',
 		icon: ShoppingCart,
 		allowedRoles: [
+			ROLE_LIST.EMPLOYEE
+		],
+		order: {
+			[ROLE_LIST.ADMIN]: 9,
+			[ROLE_LIST.EMPLOYEE]: 12
+		}
+	},
+	{
+		// orders a seller places with the color box shop (zavod2)
+		id: 'color_orders',
+		category: ['orders', 'leader'],
+		label: 'Tsvetnoy sex',
+		href: '/color-orders',
+		icon: Palette,
+		allowedRoles: [
+			ROLE_LIST.ADMIN,
 			ROLE_LIST.EMPLOYEE
 		],
 		order: {

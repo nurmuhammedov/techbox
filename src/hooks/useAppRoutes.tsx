@@ -20,6 +20,8 @@ import {
 	AddClient,
 	OrdersTable,
 	AddOrder,
+	ColorOrdersTable,
+	AddColorOrder,
 	DirectorOrdersTable,
 	AddDirectorOrder,
 	OperatorOrdersTable,
@@ -480,6 +482,15 @@ const useAppRoutes = () => {
 				}
 			]
 		},
+		// open to sellers and to the leader: a route is matched by one category, hence two entries
+		...['orders', 'leader'].map(id => ({
+			id,
+			path: 'color-orders',
+			children: [
+				{index: true, element: <ColorOrdersTable />},
+				{path: 'add', element: <AddColorOrder />}
+			]
+		})),
 		{
 			id: 'materials',
 			path: 'warehouses-man',

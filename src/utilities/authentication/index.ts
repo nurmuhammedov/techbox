@@ -21,7 +21,7 @@ const pickOnlyAllowedMenu = (menuItem: IMenuItem, role: IRole, categories: strin
 		return isAllowedRole
 	}
 	const category = menuItem.category ?? menuItem.id
-	const isAllowedPermission = category ? categories.includes(category) : true
+	const isAllowedPermission = category ? [category].flat().some(c => categories.includes(c)) : true
 	// vehicle expenses also live in the Logistika menu, so its users do not get them twice
 	if (menuItem.id === 'accounting' && categories.includes('logistics')) return false
 	return isAllowedRole && isAllowedPermission

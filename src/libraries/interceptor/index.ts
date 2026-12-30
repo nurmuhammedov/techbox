@@ -25,7 +25,8 @@ instance.interceptors.response.use(
 		if (error?.response?.status <= 499 && error?.response?.status !== 401 && error?.response?.status !== 404) {
 			showErrorMessage(error)
 		} else if (error?.response?.status >= 500) {
-			showMessage('Internal server error', 'error', 15000)
+			const detail = error?.response?.data?.detail
+			showMessage(typeof detail === 'string' ? detail : 'Internal server error', 'error', 15000)
 		} else if (error?.response?.status === 401 && error?.response?.config?.url === 'accounts/login') {
 			showMessage('Invalid or missing authentication token', 'alert', 15000)
 		} else if (error?.response?.status === 404 && error?.response?.config?.url === 'accounts/login') {
